@@ -2,14 +2,14 @@
 
 ## In progress
 
-- Finish Phase 1 on `docs/project-baseline`. Link `README.md` to the [task map](ARCHITECTURE.md#task-map) and record the audit in `docs/status-archive.md`.
-- Update `ARCHITECTURE.md` and `STATUS.md` with the final inventory and checks.
+- Awaiting owner review of `docs/project-baseline`. No files are being edited. Implementation is on hold.
 
 ## Done
 
 - Initial inventory on 2026-12-31. Only [AGENTS.md](AGENTS.md) and the [architecture prompt](PROMPT_create_architecture.md) were supplied. The confirmed GitHub repository was empty.
 - Pushed the initial README and ignore rules to main in `9737a02`.
-- Documented the workflow and planned architecture. Russian UI text belongs in locale files. Kazakh and English will follow. Documentation is in English.
+- Documented the [workflow](AGENTS.md#when-to-read-and-update-docs) and [planned architecture](ARCHITECTURE.md#task-map) in `100174e`. Russian UI text belongs in locale files. Kazakh and English will follow. Documentation is in English.
+- Linked the [README](README.md) and moved detailed baseline observations to the [archive](docs/status-archive.md).
 - GitHub and Context7 responded. Playwright verified keyboard navigation on a temporary local directory listing.
 
 ## Next

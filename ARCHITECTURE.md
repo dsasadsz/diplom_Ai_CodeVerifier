@@ -16,7 +16,7 @@ For planned work, `app/` means `backend/app/`, `ui/` means `frontend/src/` and `
 
 | Task | Files to edit | Key symbols | Related tests | Status |
 | --- | --- | --- | --- | --- |
-| Session workflow | [AGENTS.md](AGENTS.md), [STATUS.md](STATUS.md) | When to read and update docs | Check required sections | done |
+| Session workflow | [AGENTS.md](AGENTS.md), [STATUS.md](STATUS.md), [archive](docs/status-archive.md) | When to read and update docs | Check required sections | done |
 | Architecture and task mapping | [ARCHITECTURE.md](ARCHITECTURE.md), [prompt](PROMPT_create_architecture.md) | Task map | Verify links and file inventory | done |
 | Setup and run instructions | [README.md](README.md), [.gitignore](.gitignore) | Local configuration | Ignore checks, run commands pending | partial |
 | PB-1 generation | `app/api/generate.py`, `app/services/generation.py` | `generate`, `extract_code` | `tests/test_generate.py` | planned |
@@ -50,6 +50,7 @@ For planned work, `app/` means `backend/app/`, `ui/` means `frontend/src/` and `
 - [PROMPT_create_architecture.md](PROMPT_create_architecture.md) specifies how to maintain this map.
 - [ARCHITECTURE.md](ARCHITECTURE.md) maps work to existing and proposed files.
 - [STATUS.md](STATUS.md) records current evidence, active files, next steps and blockers.
+- [docs/status-archive.md](docs/status-archive.md) preserves earlier audit details for historical reference.
 
 ## Request flow
 
