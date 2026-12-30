@@ -2,7 +2,7 @@
 
 ## In progress
 
-- PB-1 is partial on `feature/pb-1-generate`. OpenRouter is selected locally. Ollama is deferred.
+- PB-1 is partial on `feature/pb-1-generate`. OpenRouter generation is blocked upstream. Ollama is deferred.
 - Relevant files include [generation](backend/app/api/generate.py), [providers](backend/app/llm/factory.py), [configuration](backend/app/config.py) and the [manual checklist](README.md#generate-code).
 
 ## Done
@@ -24,6 +24,6 @@
 
 ## Blockers
 
-- Created an ignored local `.env` with a blank OpenRouter key. Live Nemotron generation is pending credentials. Direct OpenAI access remains unverified.
+- Live OpenRouter check for `nvidia/nemotron-3.5-super-vl:free`. The catalog listed one endpoint. Three attempts at the same Python addition task returned NVIDIA HTTP 404 (function not found), surfaced as HTTP 502 by `/generate`. No code was returned or executed. Four other tasks remain untried. Direct OpenAI access remains unverified.
 - Docker Desktop 4.99.0 and CLI 29.9.3 are installed. The service is stopped and the Linux engine was unreachable.
 - Ollama was not detected on the Windows host. No process or response at `127.0.0.1:11434`. Local provider checks remain pending.
