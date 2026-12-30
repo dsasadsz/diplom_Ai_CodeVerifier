@@ -29,7 +29,8 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 | Fixed Docker lifecycle checks | `app/sandbox/lifecycle.py` | `check`, `DeadlineExceeded`, `_cleanup` | `tests/sandbox/test_lifecycle.py` | done |
 | Manual diagnostic recovery | `app/sandbox/recovery.py`, `app/sandbox/lifecycle.py` | `recover`, `CHECK_LABEL`, `NAME_PREFIX` | `tests/sandbox/test_recovery.py` | done |
 | Sandbox execution | `app/sandbox/adapter.py`, `sandbox/python/Dockerfile`, `sandbox/javascript/Dockerfile` | `SandboxAdapter` | `tests/sandbox/test_isolation.py` | planned |
-| PB-3 Workspace A and B | `ui/pages/Workspace.tsx`, `ui/workspace/VariantA.tsx`, `ui/workspace/VariantB.tsx` | `Workspace`, `VariantA`, `VariantB` | `tests/ui/workspace.spec.ts` | planned |
+| PB-3 HTML Workspace A and B | `frontend/index.html`, `ui/workspace.js`, `ui/workspace.css`, `backend/workspace.py` | `setLayout`, `form.onsubmit`, `status` | `tests/test_workspace.py`, Playwright | done |
+| React migration | `ui/pages/Workspace.tsx`, `ui/workspace/VariantA.tsx`, `ui/workspace/VariantB.tsx` | `Workspace`, `VariantA`, `VariantB` | `tests/ui/workspace.spec.ts` | planned |
 | PB-4 five-person study | `docs/research/workspace-study.md` | Protocol and observations | Team study records | planned |
 | Test execution | `app/api/test.py`, `app/services/testing.py` | `test_code`, `run_tests` | `tests/test_testing.py` | planned |
 | Self-Repair | `app/api/repair.py`, `app/services/repair.py` | `repair`, `run_with_repair` | `tests/test_repair.py` | planned |
@@ -37,7 +38,8 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 | Editor and mobile layout | `ui/workspace/Editor.tsx`, `ui/styles/workspace.css` | `Editor` | `tests/ui/mobile.spec.ts` | planned |
 | Analysis and results | `ui/pages/Analysis.tsx` | `Analysis` | `tests/ui/analysis.spec.ts` | planned |
 | Profile and history | `ui/pages/Profile.tsx` | `Profile` | `tests/ui/profile.spec.ts` | planned |
-| All UI text | `ui/locales/ru.json`, later `ui/locales/kk.json` and `ui/locales/en.json` | Locale keys | `tests/ui/locales.spec.ts` | planned |
+| Russian Workspace text | `ui/locales/ru.json` | Locale keys | `tests/test_workspace.py` | done |
+| Kazakh and English translations | `ui/locales/kk.json` and `ui/locales/en.json` | Locale keys | `tests/ui/locales.spec.ts` | planned |
 | PostgreSQL and history | `app/repositories/tasks.py`, `app/repositories/results.py` | `TaskRepository`, `ResultRepository` | `tests/test_history.py` | planned |
 | Authentication and permissions | `app/api/auth.py`, `app/services/auth.py` | `current_user` | `tests/test_auth.py` | planned |
 | Metrics on 20–40 fixed tasks | `evaluation/tasks.json`, `evaluation/metrics.py` | Pass@1, Pass@3, duration, repair success | `tests/test_metrics.py` | planned |
@@ -46,6 +48,14 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 | Static analysis and security metrics | `app/services/analysis.py`, `evaluation/metrics.py` | Bandit, Semgrep, ESLint, security pass rate | `tests/test_analysis.py` | planned |
 
 ## File tree
+
+- [backend/workspace.py](backend/workspace.py) mounts the optional static preview alongside the original API.
+- [frontend/index.html](frontend/index.html) defines the shared accessible form, result panel and help dialog.
+- [frontend/src/workspace.js](frontend/src/workspace.js) handles locale text, variant switching and generation.
+- [frontend/src/workspace.css](frontend/src/workspace.css) styles both responsive layouts.
+- [frontend/src/tiles.svg](frontend/src/tiles.svg) illustrates the focus view.
+- [frontend/src/locales/ru.json](frontend/src/locales/ru.json) contains Russian interface strings and examples.
+- [tests/test_workspace.py](tests/test_workspace.py) checks assets, localization and same-origin generation with a fake provider.
 
 - [backend/app/sandbox/policy.py](backend/app/sandbox/policy.py) defines bounded resource settings and fixed Docker options.
 - [backend/app/sandbox/lifecycle.py](backend/app/sandbox/lifecycle.py) runs only fixed diagnostics with a shared start/wait deadline and scoped cleanup.
@@ -78,6 +88,8 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 - [tests/test_providers.py](tests/test_providers.py) checks configuration and simulated provider HTTP responses.
 
 ## Request flow
+
+The optional [Workspace preview](README.md#workspace-preview) serves `/workspace/?variant=a` or `?variant=b`. Both post the task and language to `/generate`. The browser assigns output to `textContent` and labels it untested. No code is evaluated or saved by the UI.
 
 Only generation is implemented. Confirm schemas and who supplies tests before adding the other two routes.
 
