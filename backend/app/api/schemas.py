@@ -1,6 +1,6 @@
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator
 
 Language = Literal["python", "javascript"]
 
@@ -20,3 +20,27 @@ class GenerateResponse(BaseModel):
 
 class ErrorResponse(BaseModel):
     detail: str
+
+
+Source = Annotated[str, StringConstraints(min_length=1, max_length=65536)]
+
+
+class RunRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    language: Language
+    code: Source
+    tests: Source
+
+    @field_validator("code", "tests")
+    @classmethod
+    def validate_source(cls, value: str) -> str:
+        if not value.strip() or "\x00" in value:
+            raise ValueError("Expected non-empty source text")
+        return value
+
+
+class RunResult(BaseModel):
+    status: Literal["passed", "failed", "timeout"]
+    output: str
+    duration_ms: int

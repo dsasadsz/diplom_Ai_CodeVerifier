@@ -28,10 +28,11 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 | PB-2 sandbox policy | `app/sandbox/policy.py`, [configuration evidence](docs/sandbox-policy.md) | `SandboxPolicy`, `docker_options` | `tests/sandbox/test_policy.py` | partial |
 | Fixed Docker lifecycle checks | `app/sandbox/lifecycle.py` | `check`, `DeadlineExceeded`, `_cleanup` | `tests/sandbox/test_lifecycle.py` | done |
 | Manual diagnostic recovery | `app/sandbox/recovery.py`, `app/sandbox/lifecycle.py` | `recover`, `CHECK_LABEL`, `NAME_PREFIX` | `tests/sandbox/test_recovery.py` | done |
-| Sandbox execution | `app/sandbox/adapter.py`, `sandbox/python/Dockerfile`, `sandbox/javascript/Dockerfile` | `SandboxAdapter` | `tests/sandbox/test_isolation.py` | planned |
+| Sandbox execution | `app/sandbox/adapter.py`, `sandbox/run.sh`, `sandbox/python/Dockerfile`, `sandbox/javascript/Dockerfile` | `run_tests`, `_archive`, `_attach` | `tests/test_testing.py`, live Docker cases | done |
 | PB-3 HTML Workspace A and B | `frontend/index.html`, `ui/workspace.js`, `ui/workspace.css`, `backend/workspace.py` | `setLayout`, `form.onsubmit`, `status` | `tests/test_workspace.py`, Playwright | done |
 | React migration | `ui/pages/Workspace.tsx`, `ui/workspace/VariantA.tsx`, `ui/workspace/VariantB.tsx` | `Workspace`, `VariantA`, `VariantB` | `tests/ui/workspace.spec.ts` | planned |
-| Test execution | `app/api/test.py`, `app/services/testing.py` | `test_code`, `run_tests` | `tests/test_testing.py` | planned |
+| Test API | `app/main.py`, `app/api/testing.py`, `app/api/schemas.py` | `test_code`, `RunRequest`, `RunResult` | `tests/test_testing.py` | done |
+| Editable tests and results | `frontend/index.html`, `ui/workspace.js`, `ui/workspace.css`, `ui/locales/ru.json` | `checkForm.onsubmit`, `clearReport` | `tests/test_workspace.py`, Playwright | done |
 | Self-Repair | `app/api/repair.py`, `app/services/repair.py` | `repair`, `run_with_repair` | `tests/test_repair.py` | planned |
 | Login and guest access | `ui/pages/Login.tsx` | `Login` | `tests/ui/login.spec.ts` | planned |
 | Editor and mobile layout | `ui/workspace/Editor.tsx`, `ui/styles/workspace.css` | `Editor` | `tests/ui/mobile.spec.ts` | planned |
@@ -47,6 +48,13 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 | Static analysis and security metrics | `app/services/analysis.py`, `evaluation/metrics.py` | Bandit, Semgrep, ESLint, security pass rate | `tests/test_analysis.py` | planned |
 
 ## File tree
+
+- [backend/app/api/testing.py](backend/app/api/testing.py) limits concurrent requests and maps runtime errors.
+- [backend/app/sandbox/adapter.py](backend/app/sandbox/adapter.py) packages two files, runs the selected image, bounds output and performs cleanup.
+- [sandbox/run.sh](sandbox/run.sh) unpacks the API-created archive inside the temporary filesystem and starts the runner.
+- [sandbox/python/Dockerfile](sandbox/python/Dockerfile) builds the pytest image.
+- [sandbox/javascript/Dockerfile](sandbox/javascript/Dockerfile) builds the Jest image.
+- [tests/test_testing.py](tests/test_testing.py) checks request handling, archive contents and lifecycle outcomes with simulated Docker.
 
 - [backend/workspace.py](backend/workspace.py) mounts the optional static preview alongside the original API.
 - [frontend/index.html](frontend/index.html) defines the shared accessible form, result panel and help dialog.
@@ -90,10 +98,10 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 
 The optional [Workspace preview](README.md#workspace-preview) serves `/workspace/?variant=a` or `?variant=b`. Both post the task and language to `/generate`. The browser assigns output to `textContent` and labels it untested. No code is evaluated or saved by the UI.
 
-Only generation is implemented. Confirm schemas and who supplies tests before adding the other two routes.
+Generation and testing are independent actions. Users supply editable tests. Repair is planned.
 
 - `POST /generate` — `generate` validates the task and language. `get_provider` selects the configured provider. `generation_prompt` and `extract_code` prepare the request and return code without executing it.
-- Planned `POST /test` — `test_code` validates the request. `run_tests` selects pytest or Jest. Only `SandboxAdapter` may execute the submitted code and tests in an isolated container.
+- `POST /test` — `RunRequest` validates language, code and tests. `test_code` acquires a slot. `run_tests` selects a local image and streams a fixed two-file archive into a fresh container. `RunResult` reports status, output and elapsed milliseconds after cleanup.
 - Planned `POST /repair` — `repair` prepares a short, redacted failure summary for the provider. `run_with_repair` coordinates the proposed full loop with up to three test runs and two repairs. Return the final code, test results and `passed` or `failed`.
 
 Keep editable practice tests separate from the fixed evaluation set. The entry point for the full loop still needs approval.
