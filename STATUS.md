@@ -2,19 +2,19 @@
 
 ## In progress
 
-- PB-2 is partial on `feature/pb-2-sandbox-policy`. [Policy](backend/app/sandbox/policy.py) and [offline checks](tests/sandbox/test_policy.py) are in place. No active edits.
+- PB-2 is partial on `feature/pb-2-sandbox-policy`. Fixed [lifecycle checks](backend/app/sandbox/lifecycle.py) are complete. No active edits.
 - Relevant files include [generation](backend/app/api/generate.py), [providers](backend/app/llm/factory.py), [configuration](backend/app/config.py) and the [manual checklist](README.md#generate-code).
 
 ## Done
 
-- Docker accepted the [sandbox configuration](docs/sandbox-policy.md). The temporary container was inspected and removed without starting it.
+- Docker accepted the [sandbox configuration](docs/sandbox-policy.md). Three later fixed diagnostics verified normal exits and deadline cleanup. No new diagnostic containers remained.
 
 - Switched from Super VL after NVIDIA returned 404. Lightning returned HTTP 200 on all five live `/generate` tasks. Manual source review matched each request. Generated code was never executed.
 - Python tasks included integer addition (10.9 s), lowercase word counts (9.0 s) and sorted distinct integers (8.3 s).
 - JavaScript tasks included a case-insensitive ASCII palindrome check ignoring punctuation and spaces (25.1 s) and Celsius conversion (15.9 s).
 
 - Implemented `POST /generate` for Python and JavaScript. The endpoint returns source text without executing it.
-- 42 offline tests passed. The [API](tests/test_generate.py) and [provider](tests/test_providers.py) suites cover 26 cases, and the sandbox policy suite covers 16.
+- 59 offline tests passed. The [API](tests/test_generate.py) and [provider](tests/test_providers.py) suites cover 26 cases, [policy](tests/sandbox/test_policy.py) covers 16 and [lifecycle](tests/sandbox/test_lifecycle.py) covers 17.
 - Playwright confirmed 422 for a blank task and 502 for unavailable Ollama in Swagger UI. Corrected and verified the documented 422, 502, 503 and 504 response shapes.
 
 - Initial inventory on 2026-12-31. Only [AGENTS.md](AGENTS.md) and the [architecture prompt](PROMPT_create_architecture.md) were supplied. The confirmed GitHub repository was empty.
@@ -26,10 +26,10 @@
 ## Next
 
 - Direct OpenAI and Ollama each still need five live tasks for the original PB-1 criteria. OpenRouter was tested separately.
-- PB-2 still needs lifecycle management and runtime evidence. PB-3 and PB-4 are planned.
+- PB-2 still needs recovery planning and runtime evidence for the remaining controls. PB-3 and PB-4 are planned.
 
 ## Blockers
 
 - Direct OpenAI access remains unverified.
-- Docker Engine 29.9.3 responded on the host. The sandbox runner, deadline enforcement and runtime verification are still pending.
+- Docker Engine 29.9.3 responded on the host. Dedicated runner images, submission handling and recovery after a host crash are pending.
 - Ollama was not detected on the Windows host. No process or response at `127.0.0.1:11434`. Local provider checks remain pending.

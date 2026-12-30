@@ -1,6 +1,6 @@
 # PB-2 configuration evidence
 
-**Partial.** The [policy](../backend/app/sandbox/policy.py) produces Docker options. There is no execution adapter, runner image or test endpoint. No generated or submitted code was run.
+**Partial.** The [policy](../backend/app/sandbox/policy.py) supplies Docker options to an internal [lifecycle check](../backend/app/sandbox/lifecycle.py). It accepts only fixed diagnostics. There is no submission runner, dedicated runner image or test endpoint. No generated or submitted code was run.
 
 ## Verification
 
@@ -11,15 +11,29 @@ The [offline tests](../tests/sandbox/test_policy.py) verify the allowed options 
 | Network isolation | `NetworkMode=none` | Pending |
 | Non-root identity | `Config.User=65532:65532` | Pending |
 | Filesystem restrictions | Read-only root and 16 MiB `/tmp` with `noexec,nosuid,nodev` | Pending |
-| Execution deadline | Policy default of 10 seconds only | No controller yet |
+| Execution deadline | 10 seconds by default, shared by start and wait | A three-second sleep exceeded a one-second deadline and was removed |
 | Memory bound | Memory and combined memory/swap both 268435456 bytes | Pending |
 | Process bound | `PidsLimit=64` | Pending |
 | No Docker socket | No binds or volume mounts | Pending |
 
 Inspection also returned one CPU, all capabilities dropped and `no-new-privileges`. These observations establish what Docker stored during creation. They do not measure runtime isolation. There are no verified vulnerability findings to rank.
 
+## Lifecycle verification on 2026-12-31
+
+The live checks used the local Linux image `ai-codeverifier-api:latest` resolved to its full image ID. The image declared no volumes. The check replaced the application entrypoint, disabled image pulls, health checks and logs, and used the policy above. Each run used a new container. The measured totals include creation and removal.
+
+| Fixed command | Execution budget | Observed result | Total elapsed | New containers left |
+| --- | --- | --- | --- | --- |
+| `/bin/true` | 10 s | Exit 0 | 0.77 s | 0 |
+| `/bin/sleep 3` | 10 s | Exit 0 | 3.64 s | 0 |
+| `/bin/sleep 3` | 1 s | Deadline exceeded | 1.38 s | 0 |
+
+The host uses a monotonic deadline. Cleanup runs on success, timeout and interruption. It targets the full container ID. If creation loses its response, a unique per-run label allows a lookup. Ambiguous matches stop cleanup. A removal failure takes precedence over a successful result or timeout. The [offline tests](../tests/sandbox/test_lifecycle.py) simulate interruption and Docker failures.
+
+The deadline applies to start and wait. Creation, lookup and removal have separate CLI timeouts. Docker outages, a late create response or termination of the host process can still leave resources behind. The current helper has no background reconciliation.
+
 ## Implementation priorities
 
-1. **Block execution until lifecycle management exists.** Require a host-side deadline, cancellation handling and guaranteed cleanup for the specific container. Fail closed if Docker is unavailable or limits cannot be applied.
+1. **Keep submission execution disabled.** Plan recovery for interrupted cleanup before enabling a submission runner. Fail closed if Docker is unavailable or limits cannot be applied.
 2. **Keep the runtime separate from the API.** Use dedicated approved runner images, fixed commands, capped output and no inherited application credentials. Do not accept Docker flags, images or host paths from request data.
 3. **Record infrastructure failures separately.** A timeout, unavailable runtime or incomplete cleanup must never become a passing test result. Keep the full execution path disabled until its controls have been verified.

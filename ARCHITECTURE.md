@@ -26,6 +26,7 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 | Generation API and schemas | `app/main.py`, `app/api/schemas.py`, `app/api/generate.py` | `app`, `GenerateRequest`, `GenerateResponse`, `ErrorResponse` | `tests/test_generate.py` | done |
 | Configuration | `app/config.py`, `.env.example` | `Settings`, `get_settings` | `tests/test_providers.py` | done |
 | PB-2 sandbox policy | `app/sandbox/policy.py`, [configuration evidence](docs/sandbox-policy.md) | `SandboxPolicy`, `docker_options` | `tests/sandbox/test_policy.py` | partial |
+| Fixed Docker lifecycle checks | `app/sandbox/lifecycle.py` | `check`, `DeadlineExceeded`, `_cleanup` | `tests/sandbox/test_lifecycle.py` | done |
 | Sandbox execution | `app/sandbox/adapter.py`, `sandbox/python/Dockerfile`, `sandbox/javascript/Dockerfile` | `SandboxAdapter` | `tests/sandbox/test_isolation.py` | planned |
 | PB-3 Workspace A and B | `ui/pages/Workspace.tsx`, `ui/workspace/VariantA.tsx`, `ui/workspace/VariantB.tsx` | `Workspace`, `VariantA`, `VariantB` | `tests/ui/workspace.spec.ts` | planned |
 | PB-4 five-person study | `docs/research/workspace-study.md` | Protocol and observations | Team study records | planned |
@@ -46,6 +47,8 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 ## File tree
 
 - [backend/app/sandbox/policy.py](backend/app/sandbox/policy.py) defines bounded resource settings and fixed Docker options.
+- [backend/app/sandbox/lifecycle.py](backend/app/sandbox/lifecycle.py) runs only fixed diagnostics with a shared start/wait deadline and scoped cleanup.
+- [tests/sandbox/test_lifecycle.py](tests/sandbox/test_lifecycle.py) simulates Docker responses, deadlines, interruptions and removal failures.
 - [tests/sandbox/test_policy.py](tests/sandbox/test_policy.py) checks the policy without invoking Docker.
 - [docs/sandbox-policy.md](docs/sandbox-policy.md) records configuration evidence and remaining runtime requirements.
 

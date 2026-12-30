@@ -56,6 +56,6 @@ Documentation is in English. The first UI will use Russian locale files with Kaz
 
 ## Local readiness checks
 
-Check the sandbox policy offline from the repository root with `.\.venv\Scripts\python.exe -m pytest -q tests/sandbox/test_policy.py`. See [PB-2 configuration evidence](docs/sandbox-policy.md) for the separate Docker inspection. The application cannot run submitted code yet.
+Run the sandbox policy and lifecycle tests offline from the repository root with `.\.venv\Scripts\python.exe -m pytest -q tests/sandbox`. The tests simulate Docker. See [PB-2 evidence](docs/sandbox-policy.md) for the separate live checks and timing results. The application cannot run submitted code yet.
 
 On Windows, `docker --version` checks the CLI and `docker info` checks engine connectivity. `Get-Command ollama` checks whether PowerShell can find Ollama. If the server uses the default local address, `curl.exe --max-time 4 http://127.0.0.1:11434/api/version` checks whether it responds.
