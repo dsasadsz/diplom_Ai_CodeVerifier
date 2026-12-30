@@ -25,7 +25,8 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 | Generation prompt | `app/llm/prompts.py` | `generation_prompt` | `tests/test_generate.py` | done |
 | Generation API and schemas | `app/main.py`, `app/api/schemas.py`, `app/api/generate.py` | `app`, `GenerateRequest`, `GenerateResponse`, `ErrorResponse` | `tests/test_generate.py` | done |
 | Configuration | `app/config.py`, `.env.example` | `Settings`, `get_settings` | `tests/test_providers.py` | done |
-| PB-2 sandbox isolation | `app/sandbox/adapter.py`, `sandbox/python/Dockerfile`, `sandbox/javascript/Dockerfile` | `SandboxAdapter` | `tests/sandbox/test_isolation.py` | planned |
+| PB-2 sandbox policy | `app/sandbox/policy.py`, [configuration evidence](docs/sandbox-policy.md) | `SandboxPolicy`, `docker_options` | `tests/sandbox/test_policy.py` | partial |
+| Sandbox execution | `app/sandbox/adapter.py`, `sandbox/python/Dockerfile`, `sandbox/javascript/Dockerfile` | `SandboxAdapter` | `tests/sandbox/test_isolation.py` | planned |
 | PB-3 Workspace A and B | `ui/pages/Workspace.tsx`, `ui/workspace/VariantA.tsx`, `ui/workspace/VariantB.tsx` | `Workspace`, `VariantA`, `VariantB` | `tests/ui/workspace.spec.ts` | planned |
 | PB-4 five-person study | `docs/research/workspace-study.md` | Protocol and observations | Team study records | planned |
 | Test execution | `app/api/test.py`, `app/services/testing.py` | `test_code`, `run_tests` | `tests/test_testing.py` | planned |
@@ -43,6 +44,10 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 | Static analysis and security metrics | `app/services/analysis.py`, `evaluation/metrics.py` | Bandit, Semgrep, ESLint, security pass rate | `tests/test_analysis.py` | planned |
 
 ## File tree
+
+- [backend/app/sandbox/policy.py](backend/app/sandbox/policy.py) defines bounded resource settings and fixed Docker options.
+- [tests/sandbox/test_policy.py](tests/sandbox/test_policy.py) checks the policy without invoking Docker.
+- [docs/sandbox-policy.md](docs/sandbox-policy.md) records configuration evidence and remaining runtime requirements.
 
 - [.gitignore](.gitignore) excludes local credentials, environments and build output.
 - [README.md](README.md) introduces the project and records run readiness.
