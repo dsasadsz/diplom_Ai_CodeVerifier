@@ -2,13 +2,14 @@
 
 ## In progress
 
-- PB-1 is partial on `feature/pb-1-generate`. Live checks pending. No active file edits.
+- PB-1 is partial on `feature/pb-1-generate`. Real model checks are pending. No active edits.
 - Relevant files include [generation](backend/app/api/generate.py), [providers](backend/app/llm/factory.py), [configuration](backend/app/config.py) and the [manual checklist](README.md#generate-code).
 
 ## Done
 
 - Implemented `POST /generate` for Python and JavaScript. The endpoint returns source text without executing it.
-- 23 offline tests passed across [API](tests/test_generate.py) and [adapter](tests/test_providers.py) suites. Uvicorn startup, OpenAPI fields and `pip check` passed.
+- 24 offline tests passed across [API](tests/test_generate.py) and [adapter](tests/test_providers.py) suites. Uvicorn startup, OpenAPI fields and `pip check` passed.
+- Playwright confirmed 422 for a blank task and 502 for unavailable Ollama in Swagger UI. Corrected and verified the documented 422, 502, 503 and 504 response shapes.
 
 - Initial inventory on 2026-12-31. Only [AGENTS.md](AGENTS.md) and the [architecture prompt](PROMPT_create_architecture.md) were supplied. The confirmed GitHub repository was empty.
 - Pushed the initial README and ignore rules to main in `9737a02`.
@@ -23,6 +24,6 @@
 
 ## Blockers
 
-- No prototype or product UI is available for browser verification. OpenAI access and model availability are unverified.
+- The product UI is planned. No root `.env` was present at the last check. OpenAI access and model availability remain unverified.
 - Docker Desktop 4.99.0 and CLI 29.9.3 are installed. The service is stopped and the Linux engine was unreachable.
 - Ollama was not detected on the Windows host. No process or response at `127.0.0.1:11434`. Local provider checks remain pending.

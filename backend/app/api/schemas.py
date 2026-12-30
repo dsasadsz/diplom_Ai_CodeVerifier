@@ -16,3 +16,7 @@ class GenerateResponse(BaseModel):
     language: Language
     code: str
     provider: Literal["openai", "ollama"]
+
+
+class ErrorResponse(BaseModel):
+    detail: str

@@ -23,7 +23,7 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 | Provider interface and selection | `app/llm/provider.py`, `app/llm/factory.py` | `LLMProvider`, `get_provider` | `tests/test_providers.py` | partial |
 | OpenAI and Ollama | `app/llm/openai.py`, `app/llm/ollama.py` | `OpenAIProvider`, `OllamaProvider` | `tests/test_providers.py` | partial |
 | Generation prompt | `app/llm/prompts.py` | `generation_prompt` | `tests/test_generate.py` | done |
-| Generation API and schemas | `app/main.py`, `app/api/schemas.py` | `app`, `GenerateRequest`, `GenerateResponse` | `tests/test_generate.py` | done |
+| Generation API and schemas | `app/main.py`, `app/api/schemas.py`, `app/api/generate.py` | `app`, `GenerateRequest`, `GenerateResponse`, `ErrorResponse` | `tests/test_generate.py` | done |
 | Configuration | `app/config.py`, `.env.example` | `Settings`, `get_settings` | `tests/test_providers.py` | done |
 | PB-2 sandbox isolation | `app/sandbox/adapter.py`, `sandbox/python/Dockerfile`, `sandbox/javascript/Dockerfile` | `SandboxAdapter` | `tests/sandbox/test_isolation.py` | planned |
 | PB-3 Workspace A and B | `ui/pages/Workspace.tsx`, `ui/workspace/VariantA.tsx`, `ui/workspace/VariantB.tsx` | `Workspace`, `VariantA`, `VariantB` | `tests/ui/workspace.spec.ts` | planned |

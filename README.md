@@ -30,6 +30,8 @@ Set `LLM_TIMEOUT_S` to a positive number of seconds (default 60). Never commit `
 
 ## Generate code
 
+With the API running, open `http://127.0.0.1:8000/docs` and expand `POST /generate` to inspect response examples. To check validation without calling a model, use **Try it out** with a blank task and select **Execute**. Expect HTTP 422 with a text message in `detail`.
+
 In a second PowerShell window, send a task with `language` set to `python` or `javascript`.
 
 ```powershell

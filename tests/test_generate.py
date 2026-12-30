@@ -63,5 +63,15 @@ def test_bad_config(post):
     mock.assert_not_awaited()
 
 
+def test_openapi_documents_error_details():
+    schema = app.openapi()
+    responses = schema["paths"]["/generate"]["post"]["responses"]
+    for status in ("422", "502", "503", "504"):
+        body = responses[status]["content"]["application/json"]["schema"]
+        model = schema["components"]["schemas"][body["$ref"].split("/")[-1]]
+        assert model["required"] == ["detail"]
+        assert model["properties"]["detail"]["type"] == "string"
+
+
 def test_preserve_indentation():
     assert extract_code("```py\r\ndef f():\r\n    pass\r\n```") == "def f():\r\n    pass"
