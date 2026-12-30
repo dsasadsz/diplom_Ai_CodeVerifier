@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title></title>
+  <link rel="icon" href="src/tiles.svg">
+  <link rel="stylesheet" href="src/workspace.css">
+  <script type="module" src="src/workspace.js"></script>
+</head>
+<body hidden>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="helpIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6q-1.5.8-1.5 2M12 17h.01"/></symbol>
+    <symbol id="codeIcon" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 3c.9 6 2.2 7.5 8 9-5.8 1.3-7.1 3-8 9-1.3-6-2.5-7.7-8-9 5.5-1.5 6.7-3 8-9Zm9-2v6m-3-3h6m-2 12v4m-2-2h4"/></symbol>
+    <symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7h.01M12 11v6"/></symbol>
+  </svg>
+  <header><div class="shell top">
+    <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="12" fill="#6044e9"/><path d="m15 12-8 8 8 8m4-7 4 4 10-12" fill="none" stroke="white" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round"/></svg><span data-t="brand"></span></div>
+    <nav data-label="layouts">
+      <a href="?variant=a" id="variantA"><b data-t="aKey"></b><span data-t="a"></span></a>
+      <a href="?variant=b" id="variantB"><b data-t="bKey"></b><span data-t="b"></span></a>
+    </nav>
+    <button id="help" class="quiet" data-label="help"><svg><use href="#helpIcon"/></svg><span data-t="help"></span></button>
+  </div></header>
+  <main class="shell">
+    <div class="intro">
+      <div><h1 data-t="headline"></h1><p data-t="subtitle"></p></div>
+      <img src="src/tiles.svg" alt="">
+    </div>
+    <div class="layout">
+      <form id="request" class="panel">
+        <div class="bar">
+          <label for="task" data-t="task"></label>
+          <div class="languages" role="group" data-label="language">
+            <button type="button" data-lang="python" aria-pressed="true">
+              <svg viewBox="0 0 20 20" class="logo" aria-hidden="true"><path fill="#3277a9" d="M5 2q0-2 5-2t5 3v5q0 2-2 2H7q-3 0-3 4H2q-2 0-2-4t3-5h7V4H5Z"/><path fill="#f7bc31" d="M15 18q0 2-5 2t-5-3v-4q0-2 2-2h6q3 0 3-5h2q2 0 2 4t-3 5h-7v1h5Z"/><circle cx="8" cy="2.3" r="1" fill="white"/><circle cx="12" cy="17.8" r="1" fill="white"/></svg>
+              <span data-t="python"></span>
+            </button>
+            <button type="button" data-lang="javascript" aria-pressed="false">
+              <svg viewBox="0 0 20 20" class="logo" aria-hidden="true"><rect width="20" height="20" rx="3" fill="#f7d92c"/><path fill="#20202a" d="M8 8h2v7q0 3-3 3-2 0-3-2l1.6-1q2.4 3 2.4-.4Zm10 1.6-1.6 1q-1-1.8-2.3-.6-1 1 1.9 2.1 3 1.2 2.2 4-2 4-7 .4l1.4-1.4q2 2 3.4.6.6-.9-1.6-1.8-4.4-1.7-2.2-5 3-2 5.8.7Z"/></svg>
+              <span data-t="javascript"></span>
+            </button>
+          </div>
+        </div>
+        <div class="field">
+          <textarea id="task" rows="5" aria-describedby="validation"></textarea>
+          <button type="button" id="clear" data-label="clear" hidden><svg><use href="#x"/></svg></button>
+        </div>
+        <div id="validation" class="error" role="alert" hidden></div>
+        <div class="actions">
+          <button class="primary" id="generate"><svg><use href="#spark"/></svg><span data-t="generate"></span></button>
+          <button class="quiet" id="cancel" type="button" data-t="cancel" hidden></button>
+          <kbd id="shortcut"></kbd>
+        </div>
+      </form>
+      <section class="examples"><h2 data-t="examples"></h2><div id="choices"></div></section>
+      <section class="panel output" aria-labelledby="result">
+        <div class="bar"><h2 id="result"><svg><use href="#codeIcon"/></svg><span data-t="result"></span></h2>
+          <span id="file" hidden></span>
+          <button id="copy" class="quiet" hidden><svg><use href="#copyIcon"/></svg><span data-t="copy"></span></button>
+        </div>
+        <div class="message" id="message" role="status" aria-live="polite"></div>
+        <pre id="source" hidden tabindex="0"><code></code></pre>
+        <div class="notice" role="status" hidden><svg><use href="#info"/></svg><span data-t="noRun"></span></div>
+      </section>
+      <section class="panel details">
+        <h2 data-t="details"></h2>
+        <dl><div><dt data-t="language"></dt><dd id="langInfo"></dd></div>
+          <div><dt data-t="state"></dt><dd id="state"></dd></div>
+          <div><dt data-t="duration"></dt><dd id="time"></dd></div></dl>
+      </section>
+    </div>
+  </main>
+  <dialog aria-labelledby="helpTitle">
+    <div class="bar"><h2 id="helpTitle" data-t="helpTitle"></h2><button class="quiet" id="close" data-label="close"><svg><use href="#x"/></svg></button></div>
+    <ol></ol><p data-t="privacy"></p><p data-t="safety"></p>
+  </dialog>
+</body>
+</html>

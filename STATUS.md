@@ -2,10 +2,13 @@
 
 ## In progress
 
-- PB-2 remains partial on `feature/pb-2-sandbox-policy`. [Manual diagnostic recovery](docs/sandbox-policy.md#manual-recovery) is available. No active edits.
+- PB-3 HTML prototypes are ready for review. No active edits.
 - Relevant files include [generation](backend/app/api/generate.py), [providers](backend/app/llm/factory.py), [configuration](backend/app/config.py) and the [manual checklist](README.md#generate-code).
 
 ## Done
+
+- PB-3 [Workspace A and B](README.md#workspace-preview) share the same generation endpoint and [Russian locale](frontend/src/locales/ru.json).
+- Playwright used a fake provider to check responsive layouts, validation, examples, keyboard submission, timeout messaging, cancellation, help, switching views and inert output. Browser verification did not call a live model.
 
 - Docker accepted the [sandbox configuration](docs/sandbox-policy.md). Three later fixed diagnostics verified normal exits and deadline cleanup. No new diagnostic containers remained.
 
@@ -14,7 +17,7 @@
 - JavaScript tasks included a case-insensitive ASCII palindrome check ignoring punctuation and spaces (25.1 s) and Celsius conversion (15.9 s).
 
 - Implemented `POST /generate` for Python and JavaScript. The endpoint returns source text without executing it.
-- 80 offline tests passed. The [API](tests/test_generate.py) and [provider](tests/test_providers.py) suites cover 26 cases, [policy](tests/sandbox/test_policy.py) covers 16, [lifecycle](tests/sandbox/test_lifecycle.py) covers 17 and [recovery](tests/sandbox/test_recovery.py) covers 21.
+- 88 offline tests passed, including 8 [Workspace checks](tests/test_workspace.py), 26 API and provider tests and 54 Docker policy, lifecycle and recovery tests.
 - Live recovery removed created and exited diagnostics, refused a running one and safely handled repeat attempts. Both fixtures were removed.
 - Playwright confirmed 422 for a blank task and 502 for unavailable Ollama in Swagger UI. Corrected and verified the documented 422, 502, 503 and 504 response shapes.
 
@@ -27,7 +30,7 @@
 ## Next
 
 - Direct OpenAI and Ollama each still need five live tasks for the original PB-1 criteria. OpenRouter was tested separately.
-- PB-2 still needs runtime evidence for the remaining controls. PB-3 and PB-4 are planned.
+- PB-2 still needs runtime evidence for the remaining controls. PB-4 requires a five-person study. No participant results exist.
 
 ## Blockers
 
