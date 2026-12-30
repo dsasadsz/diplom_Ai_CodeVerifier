@@ -1,6 +1,22 @@
 # PB-2 configuration evidence
 
-**Partial.** The [policy](../backend/app/sandbox/policy.py) supplies Docker options to an internal [lifecycle check](../backend/app/sandbox/lifecycle.py). It accepts only fixed diagnostics. There is no submission runner, dedicated runner image or test endpoint. No generated or submitted code was run.
+**Partial isolation evidence.** The [policy](../backend/app/sandbox/policy.py) supplies Docker options to the [submission runner](../backend/app/sandbox/adapter.py) and [diagnostics](../backend/app/sandbox/lifecycle.py). Functional checks cover both test frameworks. The table below tracks separate runtime controls.
+
+## Submission runs
+
+The [test endpoint](../README.md#run-editable-tests) selects a local image by language and resolves the tag to an image ID before creation. Each run uses the policy below, an empty temporary filesystem, disabled health checks and no container log driver. The API constructs a two-file archive with fixed paths and sends it via stdin. No host source folder, credentials or Docker socket are mounted.
+
+Two slots are available per API process. The attached start command has a 10-second timeout. Image lookup, creation, inspection and cleanup have separate timeouts. The result includes total elapsed time and the first 16 KiB of combined output with an ellipsis for truncation. A failed Docker command or unconfirmed cleanup yields HTTP 503. The runner does not fall back to the host.
+
+| Live case | Observed outcome |
+| --- | --- |
+| Python addition, correct and incorrect assertions | pytest passed and failed respectively |
+| JavaScript addition, correct and incorrect expectations | Jest passed and failed respectively |
+| Browser generation to Python test form | Live generated addition function passed two assertions inside Docker |
+| Fixed 12-second delay in a Python test | Timeout after 10.56 seconds including cleanup |
+| Long test report | Failure retained, output truncated, no submission containers left |
+
+Use this for local practice only. The test framework shares a container with the solution and user-supplied tests, so its exit status is unsuitable for authoritative grading. Cleanup runs in a finally block. A host crash or Docker outage can leave a submission container behind. The diagnostic recovery command deliberately excludes submissions.
 
 ## Verification
 
@@ -40,8 +56,6 @@ Two temporary Docker fixtures verified recovery. The command removed the first f
 
 The name and label identify diagnostics by convention. They do not establish ownership on an untrusted shared Docker daemon. Earlier unnamed diagnostics are outside the command's scope. No background process performs recovery. These checks exercised the container states directly. Host crashes and daemon outages were not induced.
 
-## Implementation priorities
+## Remaining work
 
-1. **Keep submission execution disabled.** Define cleanup ownership and recovery for future submission jobs before enabling a runner. Fail closed if Docker is unavailable or limits cannot be applied.
-2. **Keep the runtime separate from the API.** Use dedicated approved runner images, fixed commands, capped output and no inherited application credentials. Do not accept Docker flags, images or host paths from request data.
-3. **Record infrastructure failures separately.** A timeout, unavailable runtime or incomplete cleanup must never become a passing test result. Keep the full execution path disabled until its controls have been verified.
+Keep access local pending authentication, runtime isolation verification and recovery for interrupted submission jobs. Preserve the separation between runner failures, test failures and deadlines when implementing repair.

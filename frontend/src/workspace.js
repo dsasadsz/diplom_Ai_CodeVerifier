@@ -189,6 +189,84 @@ copy.onclick = async () => {
   }
 };
 
+const checkForm = $("#checkForm");
+const checkLanguage = $("#checkLanguage");
+const solution = $("#solution");
+const tests = $("#tests");
+const outcome = $("#outcome");
+const report = $("#report");
+const run = $("#run");
+
+function clearReport() {
+  outcome.textContent = "";
+  delete outcome.dataset.status;
+  report.textContent = "";
+  report.hidden = true;
+  $("#instructions").textContent = t.instructions[checkLanguage.value];
+}
+
+checkForm.oninput = clearReport;
+checkLanguage.onchange = clearReport;
+$("#sample").onclick = () => {
+  if ((solution.value || tests.value) && !confirm(t.replaceSample)) return;
+  const sample = t.samples[checkLanguage.value];
+  solution.value = sample.code;
+  tests.value = sample.tests;
+  clearReport();
+};
+
+$("#useResult").onclick = () => {
+  if (solution.value && solution.value !== code.textContent && !confirm(t.replaceDraft)) return;
+  checkLanguage.value = lastRequest.language;
+  solution.value = code.textContent;
+  clearReport();
+  $("#checks").open = true;
+  tests.focus({preventScroll: true});
+  $("#checks").scrollIntoView({block: "start"});
+};
+
+checkForm.onsubmit = async event => {
+  event.preventDefault();
+  if (run.disabled) return;
+  clearReport();
+  const body = {language: checkLanguage.value, code: solution.value, tests: tests.value};
+  if (![body.code, body.tests].every(value => value.trim() && value.length <= 65536)) {
+    outcome.textContent = t.check422;
+    return;
+  }
+  const controls = [run, solution, tests, checkLanguage, $("#sample"), $("#useResult")];
+  for (const control of controls) control.disabled = true;
+  run.textContent = t.running;
+  try {
+    const response = await fetch("/test", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body),
+      redirect: "error",
+    });
+    if (!response.ok) {
+      outcome.textContent = t["check" + response.status] || t.checkGeneric;
+      return;
+    }
+    const result = await response.json();
+    if (!["passed", "failed", "timeout"].includes(result.status)) {
+      outcome.textContent = t.check503;
+      return;
+    }
+    outcome.dataset.status = result.status;
+    outcome.textContent = [t[result.status], "·", result.duration_ms, t.milliseconds].join(" ");
+    report.textContent = result.output;
+    report.hidden = !result.output;
+  } catch {
+    outcome.textContent = t.checkGeneric;
+  } finally {
+    for (const control of controls) control.disabled = false;
+    run.textContent = t.run;
+    if (!dialog.open) outcome.scrollIntoView({block: "nearest"});
+  }
+};
+
+clearReport();
 status("idle", t.empty);
 updateInput();
 document.body.hidden = false;

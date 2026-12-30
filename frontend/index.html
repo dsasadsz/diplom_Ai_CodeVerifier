@@ -66,7 +66,9 @@
         </div>
         <div class="message" id="message" role="status" aria-live="polite"></div>
         <pre id="source" hidden tabindex="0"><code></code></pre>
-        <div class="notice" role="status" hidden><svg><use href="#info"/></svg><span data-t="noRun"></span></div>
+        <div class="notice" hidden><svg><use href="#info"/></svg><span data-t="noRun"></span>
+          <button type="button" class="quiet" id="useResult" data-t="useResult"></button>
+        </div>
       </section>
       <section class="panel details">
         <h2 data-t="details"></h2>
@@ -75,6 +77,33 @@
           <div><dt data-t="duration"></dt><dd id="time"></dd></div></dl>
       </section>
     </div>
+    <details id="checks" class="panel">
+      <summary data-t="checkTitle"></summary>
+      <form id="checkForm">
+        <div class="bar">
+          <label for="checkLanguage" data-t="language"></label>
+          <select id="checkLanguage">
+            <option value="python" data-t="python"></option>
+            <option value="javascript" data-t="javascript"></option>
+          </select>
+          <button type="button" id="sample" class="quiet" data-t="sample"></button>
+        </div>
+        <p id="instructions"></p>
+        <div class="editors">
+          <label><span data-t="solution"></span>
+            <textarea id="solution" rows="7" required spellcheck="false" maxlength="65536"></textarea>
+          </label>
+          <label><span data-t="tests"></span>
+            <textarea id="tests" rows="7" required spellcheck="false" maxlength="65536"></textarea>
+          </label>
+        </div>
+        <div class="actions">
+          <button class="primary" id="run" data-t="run"></button>
+          <span role="status" id="outcome"></span>
+        </div>
+        <pre id="report" tabindex="0" hidden></pre>
+      </form>
+    </details>
   </main>
   <dialog aria-labelledby="helpTitle">
     <div class="bar"><h2 id="helpTitle" data-t="helpTitle"></h2><button class="quiet" id="close" data-label="close"><svg><use href="#x"/></svg></button></div>

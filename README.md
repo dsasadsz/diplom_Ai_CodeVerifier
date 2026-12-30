@@ -2,7 +2,7 @@
 
 AI-CodeVerifier is a student capstone project. The goal is to turn a task description into Python or JavaScript, run tests in an isolated container, and use failures to guide repairs.
 
-The FastAPI backend implements `POST /generate`. The Russian Workspace prototypes display the returned source without executing it. Five live OpenRouter responses were reviewed manually. See [verification results](STATUS.md#done). Automated submission testing and repair are planned.
+Use the Russian Workspace to generate Python or JavaScript, edit a solution and its tests, and run them in Docker. Generation and testing are separate actions. Testing works without an LLM. Repair is planned.
 
 ## Local setup
 
@@ -48,6 +48,37 @@ Enter a task or select an example, choose Python or JavaScript, then generate wi
 
 Generation uses your configured provider. Keep sensitive information out of tasks. Run `.\.venv\Scripts\python.exe -m pytest -q tests/test_workspace.py` for offline preview checks.
 
+## Run editable tests
+
+Start Docker Desktop with Linux containers. Build the dedicated images from the repository root before the first run and after changes under `sandbox/`. The build downloads dependencies. Submissions use local images with networking disabled.
+
+```powershell
+docker build -f sandbox/python/Dockerfile -t aicv-python:1 sandbox
+docker build -f sandbox/javascript/Dockerfile -t aicv-javascript:1 sandbox
+```
+
+In the [Workspace](README.md#workspace-preview), expand **Проверка кода в Docker**, choose a language, select **Вставить пример**, then **Запустить тесты**. Change the expected value and run again to see a failure. To use a generated solution, select **Перенести в тесты** and supply matching tests. The test form has its own language selector.
+
+| Language | Solution | Tests |
+| --- | --- | --- |
+| Python | `solution.py` | `test_solution.py` imports from `solution` and defines pytest functions named `test_*` |
+| JavaScript | `solution.js` exports through `module.exports` | `solution.test.js` uses `require('./solution')` and Jest |
+
+`POST /test` takes `language`, `code` and `tests`. Each source field accepts up to 65,536 characters. Example for PowerShell:
+
+```powershell
+$body = @{
+    language = 'python'
+    code = 'def add(a, b): return a + b'
+    tests = "from solution import add`ndef test_sum(): assert add(2, 3) == 5"
+} | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/test -ContentType 'application/json; charset=utf-8' -Body $body
+```
+
+A completed request returns `status` (`passed`, `failed` or `timeout`), `output` and `duration_ms`. HTTP 422 means invalid fields, 429 means both slots are busy and 503 means infrastructure failure. See [runner limits and evidence](docs/sandbox-policy.md#submission-runs).
+
+Keep this development server on loopback. It has no authentication. Use a trusted local Docker context and images built from this repository. A passing result describes the supplied tests only. Do not use the result for trusted grading.
+
 ## Generate code
 
 With the API running, open `http://127.0.0.1:8000/docs` and expand `POST /generate` to inspect response examples. To check validation without calling a model, use **Try it out** with a blank task and select **Execute**. Expect HTTP 422 with a text message in `detail`.
@@ -73,7 +104,7 @@ Documentation is in English. Workspace text lives in the [Russian locale](fronte
 
 ## Local readiness checks
 
-Run the sandbox policy and lifecycle tests offline from the repository root with `.\.venv\Scripts\python.exe -m pytest -q tests/sandbox`. The tests simulate Docker. See [PB-2 evidence](docs/sandbox-policy.md) for the separate live checks and timing results. The application cannot run submitted code yet.
+Run the sandbox checks offline with `.\.venv\Scripts\python.exe -m pytest -q tests/sandbox tests/test_testing.py`. These tests simulate Docker. See [PB-2 evidence](docs/sandbox-policy.md) for the separate live checks and timing results.
 
 ### Recover an interrupted diagnostic
 
