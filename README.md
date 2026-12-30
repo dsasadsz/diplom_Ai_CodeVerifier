@@ -19,8 +19,11 @@ The tests use fake responses and need no credentials, Docker or model server. Fo
 
 | Provider | Configuration | Prerequisite |
 | --- | --- | --- |
-| Ollama (default) | `LLM_PROVIDER=ollama`, `OLLAMA_BASE_URL=http://localhost:11434`, `OLLAMA_MODEL=qwen2.5-coder` | A running local server with the chosen model available |
-| OpenAI | `LLM_PROVIDER=openai`, `OPENAI_MODEL=gpt-4o-mini`, `OPENAI_API_KEY` | A key with access to the selected model. Requests transmit the task to OpenAI and can incur charges. |
+| OpenRouter (example configuration) | `LLM_PROVIDER=openai`, `OPENAI_BACKEND=openrouter`, `OPENROUTER_MODEL=nvidia/nemotron-3.5-super-vl:free` | Set `OPENROUTER_API_KEY` locally. The free NVIDIA endpoint logs usage. Keep confidential and personal data out of tasks. |
+| Ollama (fallback without configuration) | `LLM_PROVIDER=ollama`, `OLLAMA_BASE_URL=http://localhost:11434`, `OLLAMA_MODEL=qwen2.5-coder` | A running local server with the chosen model available |
+| OpenAI | `LLM_PROVIDER=openai`, `OPENAI_BACKEND=openai`, `OPENAI_MODEL=gpt-4o-mini`, `OPENAI_API_KEY` | A key with access to the selected model. Requests transmit the task to OpenAI and can incur charges. |
+
+The API field `provider` identifies the adapter. OpenRouter uses the `openai` adapter with a separate URL and key. The example sets a 120-second timeout.
 
 Set `LLM_TIMEOUT_S` to a positive number of seconds (default 60). Never commit `.env` or put secrets in tasks. Start the API with either configuration.
 

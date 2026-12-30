@@ -21,7 +21,7 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 | Setup and run instructions | [README.md](README.md), [.gitignore](.gitignore), `requirements.txt` | Local configuration | pip check, server smoke test | partial |
 | PB-1 generation | `app/api/generate.py`, `app/services/generation.py` | `generate`, `extract_code` | `tests/test_generate.py` | partial |
 | Provider interface and selection | `app/llm/provider.py`, `app/llm/factory.py` | `LLMProvider`, `get_provider` | `tests/test_providers.py` | partial |
-| OpenAI and Ollama | `app/llm/openai.py`, `app/llm/ollama.py` | `OpenAIProvider`, `OllamaProvider` | `tests/test_providers.py` | partial |
+| OpenAI, OpenRouter and Ollama | `app/llm/openai.py`, `app/llm/ollama.py` | `OpenAIProvider`, `OpenRouterProvider`, `OllamaProvider` | `tests/test_providers.py` | partial |
 | Generation prompt | `app/llm/prompts.py` | `generation_prompt` | `tests/test_generate.py` | done |
 | Generation API and schemas | `app/main.py`, `app/api/schemas.py`, `app/api/generate.py` | `app`, `GenerateRequest`, `GenerateResponse`, `ErrorResponse` | `tests/test_generate.py` | done |
 | Configuration | `app/config.py`, `.env.example` | `Settings`, `get_settings` | `tests/test_providers.py` | done |
@@ -61,7 +61,7 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 - [backend/app/llm/prompts.py](backend/app/llm/prompts.py) separates instructions from task text.
 - [backend/app/llm/provider.py](backend/app/llm/provider.py) enforces timeouts and translates upstream failures.
 - [backend/app/llm/factory.py](backend/app/llm/factory.py) selects the configured adapter.
-- [backend/app/llm/openai.py](backend/app/llm/openai.py) handles OpenAI Chat Completions.
+- [backend/app/llm/openai.py](backend/app/llm/openai.py) handles OpenAI and OpenRouter Chat Completions.
 - [backend/app/llm/ollama.py](backend/app/llm/ollama.py) handles non-streaming Ollama chat.
 - [tests/test_generate.py](tests/test_generate.py) checks the API with a fake generator.
 - [tests/test_providers.py](tests/test_providers.py) checks configuration and simulated provider HTTP responses.
@@ -82,9 +82,10 @@ Keep editable practice tests separate from the fixed evaluation set. The entry p
 
 | Selection in local `.env` | Settings |
 | --- | --- |
-| `LLM_PROVIDER=openai` | `OPENAI_API_KEY`, `OPENAI_MODEL` |
+| `LLM_PROVIDER=openai` and `OPENAI_BACKEND=openai` | `OPENAI_API_KEY`, `OPENAI_MODEL` |
+| `LLM_PROVIDER=openai` and `OPENAI_BACKEND=openrouter` | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`. Response provider remains `openai`. |
 | `LLM_PROVIDER=ollama` | `OLLAMA_BASE_URL` (default `http://localhost:11434`), `OLLAMA_MODEL` |
-| Both | `LLM_TIMEOUT_S` |
+| All | `LLM_TIMEOUT_S` |
 
 ## Commands
 

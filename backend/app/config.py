@@ -12,6 +12,9 @@ class Settings(BaseModel):
     OLLAMA_MODEL: str = "qwen2.5-coder"
     OPENAI_API_KEY: SecretStr = SecretStr("")
     OPENAI_MODEL: str = "gpt-4o-mini"
+    OPENAI_BACKEND: Literal["openai", "openrouter"] = "openai"
+    OPENROUTER_API_KEY: SecretStr = SecretStr("")
+    OPENROUTER_MODEL: str = "nvidia/nemotron-3.5-super-vl:free"
     LLM_TIMEOUT_S: float = Field(default=60, gt=0, allow_inf_nan=False)
 
 

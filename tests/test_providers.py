@@ -103,3 +103,30 @@ def test_invalid_settings(monkeypatch, values):
     monkeypatch.setattr(config, "dotenv_values", lambda *a, **kw: values)
     with pytest.raises(config.ConfigurationError):
         get_settings.__wrapped__()
+
+
+def test_openrouter_backend(request_code):
+    async def handler(self, request):
+        assert str(request.url) == "https://openrouter.ai/api/v1/chat/completions"
+        assert request.headers["authorization"] == "Bearer mock"
+        assert json.loads(request.content)["model"] == "nvidia/nemotron-3.5-super-vl:free"
+        message = {"content": "```python\nprint(1)\n```"}
+        return httpx.Response(200, json={"choices": [{"message": message}]})
+
+    response = request_code(
+        "openai", handler, OPENAI_BACKEND="openrouter",
+        OPENROUTER_API_KEY="mock", OPENAI_API_KEY="other",
+    )
+    assert response.status_code == 200
+    assert response.json() == {"language": "python", "code": "print(1)", "provider": "openai"}
+
+
+def test_openrouter_never_reuses_openai_key(request_code):
+    async def unexpected(self, request):
+        pytest.fail("Missing OpenRouter key must prevent outbound requests")
+
+    response = request_code(
+        "openai", unexpected, OPENAI_BACKEND="openrouter", OPENAI_API_KEY="other",
+    )
+    assert response.status_code == 503
+    assert "OPENROUTER_API_KEY" in response.json()["detail"]
