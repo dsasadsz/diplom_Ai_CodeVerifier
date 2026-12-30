@@ -46,7 +46,7 @@ Use this command instead of the API-only command above to serve both HTML protot
 
 Enter a task or select an example, choose Python or JavaScript, then generate with the main button or Ctrl+Enter (Command+Enter on macOS). Examples replace the current input. Switching views preserves the task and result in memory. Reloading clears the result. Stopping the browser wait may leave a provider request running.
 
-Generation uses your configured provider. Keep sensitive information out of tasks. Run `.\.venv\Scripts\python.exe -m pytest -q tests/test_workspace.py` for offline preview checks. For a manual comparison, open each URL separately and use the same task and language.
+Generation uses your configured provider. Keep sensitive information out of tasks. Run `.\.venv\Scripts\python.exe -m pytest -q tests/test_workspace.py` for offline preview checks.
 
 ## Generate code
 

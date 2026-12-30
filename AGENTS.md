@@ -57,9 +57,10 @@ LLM and user code is untrusted. Never execute it in the API process or on the ho
 1. PB-1 `/generate` (top priority). Done when: returns Python and JS; OpenAI ↔ Ollama switches by config; error, timeout and empty answer give clear messages; at least 5 tasks checked manually on each provider.
 2. PB-2: 7 sandbox tests (network, non-root, filesystem write, infinite loop, memory overflow, many processes, `/var/run/docker.sock`). Done when: results recorded, vulnerabilities ranked, recommendations for Sandbox Adapter written.
 3. PB-3: two Workspace variants. A: crowded, all panels on one screen. B: minimal (task field, language, one main button, result; max 4 steps). Figma is done by a human; agent may make HTML versions.
-4. PB-4: team runs A/B test with 5 people. Agent may prepare script and table. Never invent results.
 
 ### Full MVP
+Prioritize working features. Keep the existing Workspace layouts and defer visual polish. No usability study is required.
+
 1. `/test`: pytest and Jest in sandbox.
 2. `/repair` and Self-Repair.
 3. UI: Passed/Failed, clear errors, syntax highlighting, mobile layout.
@@ -70,7 +71,7 @@ LLM and user code is untrusted. Never execute it in the API process or on the ho
 Teacher module, Java/C++/C#, Bandit/Semgrep/ESLint security, security pass rate.
 
 ## 7. Targets (goals, not results)
-Task success ≥80%, UI rating ≥4/5, main action under 2 min, Self-Repair success ≥80%. Hypothesis: minimal UI raises conversion by ≥20% (relative, B vs A).
+Task success ≥80%, UI rating ≥4/5, main action under 2 min, Self-Repair success ≥80%. Never invent results.
 
 ## 8. Open questions (defaults are proposals, not from source documents)
 - Who writes tests? LLM proposes, user sees and edits. Metrics need a fixed test set.
@@ -79,7 +80,7 @@ Task success ≥80%, UI rating ≥4/5, main action under 2 min, Self-Repair succ
 - Deadline differs (4, 6 or 8 weeks): follow the plan order.
 
 ## 9. Working rules
-- Study the repo and propose a short plan first, then start PB-1.
+- Check current progress and propose a short plan before starting the next functional task.
 - One task at a time; make the smallest change that solves it.
 - Ask before adding dependencies, deleting files or changing the API contract.
 - API keys only in `.env` (never read or print it); keep `.env.example` updated.

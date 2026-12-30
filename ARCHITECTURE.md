@@ -31,7 +31,6 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 | Sandbox execution | `app/sandbox/adapter.py`, `sandbox/python/Dockerfile`, `sandbox/javascript/Dockerfile` | `SandboxAdapter` | `tests/sandbox/test_isolation.py` | planned |
 | PB-3 HTML Workspace A and B | `frontend/index.html`, `ui/workspace.js`, `ui/workspace.css`, `backend/workspace.py` | `setLayout`, `form.onsubmit`, `status` | `tests/test_workspace.py`, Playwright | done |
 | React migration | `ui/pages/Workspace.tsx`, `ui/workspace/VariantA.tsx`, `ui/workspace/VariantB.tsx` | `Workspace`, `VariantA`, `VariantB` | `tests/ui/workspace.spec.ts` | planned |
-| PB-4 five-person study | `docs/research/workspace-study.md` | Protocol and observations | Team study records | planned |
 | Test execution | `app/api/test.py`, `app/services/testing.py` | `test_code`, `run_tests` | `tests/test_testing.py` | planned |
 | Self-Repair | `app/api/repair.py`, `app/services/repair.py` | `repair`, `run_with_repair` | `tests/test_repair.py` | planned |
 | Login and guest access | `ui/pages/Login.tsx` | `Login` | `tests/ui/login.spec.ts` | planned |

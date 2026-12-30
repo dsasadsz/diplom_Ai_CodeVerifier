@@ -2,8 +2,7 @@
 
 ## In progress
 
-- PB-3 HTML prototypes are ready for review. No active edits.
-- Relevant files include [generation](backend/app/api/generate.py), [providers](backend/app/llm/factory.py), [configuration](backend/app/config.py) and the [manual checklist](README.md#generate-code).
+- No active edits. The next functional milestone is [isolated test execution](ARCHITECTURE.md#task-map).
 
 ## Done
 
@@ -29,8 +28,9 @@
 
 ## Next
 
+- Prioritize isolated test execution and clear results in the existing Workspace, then implement repair. Defer visual polish.
+- PB-2 still needs runtime evidence for the remaining controls.
 - Direct OpenAI and Ollama each still need five live tasks for the original PB-1 criteria. OpenRouter was tested separately.
-- PB-2 still needs runtime evidence for the remaining controls. PB-4 requires a five-person study. No participant results exist.
 
 ## Blockers
 
