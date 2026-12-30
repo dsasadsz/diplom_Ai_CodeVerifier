@@ -7,6 +7,9 @@ from uuid import uuid4
 
 from .policy import SandboxPolicy
 
+CHECK_LABEL = "ai-codeverifier.check"
+NAME_PREFIX = "aicv-check-"
+
 
 class SandboxError(RuntimeError):
     """An infrastructure failure, never a successful test result."""
@@ -58,13 +61,15 @@ def check(image_id: str, policy: SandboxPolicy = SandboxPolicy(), *, delayed: bo
     """
     if not re.fullmatch("sha256:[0-9a-f]{64}", image_id):
         raise ValueError("Expected a full local image ID")
-    label = f"ai-codeverifier.check={uuid4().hex}"
+    run_id = uuid4().hex
+    label = f"{CHECK_LABEL}={run_id}"
     command = ("/bin/sleep", image_id, "3") if delayed else ("/bin/true", image_id)
     container_id = ""
     try:
         container_id = _docker(
             "create", "--pull=never", "--no-healthcheck", "--log-driver=none",
-            "--label", label, *policy.docker_options(), "--entrypoint", *command,
+            "--name", NAME_PREFIX + run_id, "--label", label,
+            *policy.docker_options(), "--entrypoint", *command,
         )
         if not re.fullmatch("[0-9a-f]{64}", container_id):
             raise SandboxError("Docker returned an invalid container ID")

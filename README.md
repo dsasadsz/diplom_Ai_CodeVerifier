@@ -58,4 +58,20 @@ Documentation is in English. The first UI will use Russian locale files with Kaz
 
 Run the sandbox policy and lifecycle tests offline from the repository root with `.\.venv\Scripts\python.exe -m pytest -q tests/sandbox`. The tests simulate Docker. See [PB-2 evidence](docs/sandbox-policy.md) for the separate live checks and timing results. The application cannot run submitted code yet.
 
+### Recover an interrupted diagnostic
+
+After the original controller has stopped, list diagnostics in the intended Docker context. Identify the abandoned check by its full ID and `aicv-check-` name.
+
+```powershell
+docker ps --all --no-trunc --filter label=ai-codeverifier.check --format '{{.ID}} {{.Names}} {{.State}}'
+```
+
+To remove one abandoned diagnostic, replace `FULL_CONTAINER_ID` with its full 64-character ID. Run from the repository root.
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.app.sandbox.recovery FULL_CONTAINER_ID
+```
+
+The command checks the ID, name, label and state. It removes only a matching created or exited diagnostic. If the diagnostic is running, let it exit before retrying. See [recovery limitations](docs/sandbox-policy.md#manual-recovery).
+
 On Windows, `docker --version` checks the CLI and `docker info` checks engine connectivity. `Get-Command ollama` checks whether PowerShell can find Ollama. If the server uses the default local address, `curl.exe --max-time 4 http://127.0.0.1:11434/api/version` checks whether it responds.

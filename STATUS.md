@@ -2,7 +2,7 @@
 
 ## In progress
 
-- PB-2 is partial on `feature/pb-2-sandbox-policy`. Fixed [lifecycle checks](backend/app/sandbox/lifecycle.py) are complete. No active edits.
+- PB-2 remains partial on `feature/pb-2-sandbox-policy`. [Manual diagnostic recovery](docs/sandbox-policy.md#manual-recovery) is available. No active edits.
 - Relevant files include [generation](backend/app/api/generate.py), [providers](backend/app/llm/factory.py), [configuration](backend/app/config.py) and the [manual checklist](README.md#generate-code).
 
 ## Done
@@ -14,7 +14,8 @@
 - JavaScript tasks included a case-insensitive ASCII palindrome check ignoring punctuation and spaces (25.1 s) and Celsius conversion (15.9 s).
 
 - Implemented `POST /generate` for Python and JavaScript. The endpoint returns source text without executing it.
-- 59 offline tests passed. The [API](tests/test_generate.py) and [provider](tests/test_providers.py) suites cover 26 cases, [policy](tests/sandbox/test_policy.py) covers 16 and [lifecycle](tests/sandbox/test_lifecycle.py) covers 17.
+- 80 offline tests passed. The [API](tests/test_generate.py) and [provider](tests/test_providers.py) suites cover 26 cases, [policy](tests/sandbox/test_policy.py) covers 16, [lifecycle](tests/sandbox/test_lifecycle.py) covers 17 and [recovery](tests/sandbox/test_recovery.py) covers 21.
+- Live recovery removed created and exited diagnostics, refused a running one and safely handled repeat attempts. Both fixtures were removed.
 - Playwright confirmed 422 for a blank task and 502 for unavailable Ollama in Swagger UI. Corrected and verified the documented 422, 502, 503 and 504 response shapes.
 
 - Initial inventory on 2026-12-31. Only [AGENTS.md](AGENTS.md) and the [architecture prompt](PROMPT_create_architecture.md) were supplied. The confirmed GitHub repository was empty.
@@ -26,10 +27,10 @@
 ## Next
 
 - Direct OpenAI and Ollama each still need five live tasks for the original PB-1 criteria. OpenRouter was tested separately.
-- PB-2 still needs recovery planning and runtime evidence for the remaining controls. PB-3 and PB-4 are planned.
+- PB-2 still needs runtime evidence for the remaining controls. PB-3 and PB-4 are planned.
 
 ## Blockers
 
 - Direct OpenAI access remains unverified.
-- Docker Engine 29.9.3 responded on the host. Dedicated runner images, submission handling and recovery after a host crash are pending.
+- Docker Engine 29.9.3 responded on the host. Dedicated runner images, submission handling and automatic recovery are pending.
 - Ollama was not detected on the Windows host. No process or response at `127.0.0.1:11434`. Local provider checks remain pending.

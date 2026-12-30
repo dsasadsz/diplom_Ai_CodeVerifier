@@ -30,10 +30,18 @@ The live checks used the local Linux image `ai-codeverifier-api:latest` resolved
 
 The host uses a monotonic deadline. Cleanup runs on success, timeout and interruption. It targets the full container ID. If creation loses its response, a unique per-run label allows a lookup. Ambiguous matches stop cleanup. A removal failure takes precedence over a successful result or timeout. The [offline tests](../tests/sandbox/test_lifecycle.py) simulate interruption and Docker failures.
 
-The deadline applies to start and wait. Creation, lookup and removal have separate CLI timeouts. Docker outages, a late create response or termination of the host process can still leave resources behind. The current helper has no background reconciliation.
+The deadline applies to start and wait. Creation, lookup and removal have separate CLI timeouts. Docker outages, a late create response or termination of the host process can still leave resources behind.
+
+## Manual recovery
+
+The [recovery command](../README.md#recover-an-interrupted-diagnostic) is for an operator who knows the original controller has stopped. It queries the active Docker context for one full ID and the diagnostic label. The name must match `aicv-check-` plus the same 32 hexadecimal characters stored in `ai-codeverifier.check`. The command uses plain `docker rm` on that ID, without force or volume removal.
+
+Two temporary Docker fixtures verified recovery. The command removed the first fixture in the created state. It refused the second while its three-second sleep was running. The sleep exited with status 0, then removal succeeded. Repeating both removals found no matching diagnostic. Neither fixture remained.
+
+The name and label identify diagnostics by convention. They do not establish ownership on an untrusted shared Docker daemon. Earlier unnamed diagnostics are outside the command's scope. No background process performs recovery. These checks exercised the container states directly. Host crashes and daemon outages were not induced.
 
 ## Implementation priorities
 
-1. **Keep submission execution disabled.** Plan recovery for interrupted cleanup before enabling a submission runner. Fail closed if Docker is unavailable or limits cannot be applied.
+1. **Keep submission execution disabled.** Define cleanup ownership and recovery for future submission jobs before enabling a runner. Fail closed if Docker is unavailable or limits cannot be applied.
 2. **Keep the runtime separate from the API.** Use dedicated approved runner images, fixed commands, capped output and no inherited application credentials. Do not accept Docker flags, images or host paths from request data.
 3. **Record infrastructure failures separately.** A timeout, unavailable runtime or incomplete cleanup must never become a passing test result. Keep the full execution path disabled until its controls have been verified.
