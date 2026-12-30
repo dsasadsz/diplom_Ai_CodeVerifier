@@ -1,0 +1,111 @@
+# Context economy
+- Search with grep first, then read only the needed line range (offset/limit).
+- Do not read large files or logs in full.
+- Trim command output: head, tail, filter for relevant lines.
+- Do not re-read what was already read in this session, unless it has changed.
+
+## How to use this file
+
+Start with [STATUS.md](STATUS.md). Find your task below and open only the files it lists. If the code disagrees with this map, trust the code and fix the map.
+
+`done` requires evidence, `partial` means some deliverables exist, and `planned` means no implementation is present here. Every path, symbol and test in a planned row is a proposal. The file tree lists existing files.
+
+## Task map
+
+`app/` means `backend/app/`, `ui/` means `frontend/src/` and `tests/` means repository-level tests.
+
+| Task | Files to edit | Key symbols | Related tests | Status |
+| --- | --- | --- | --- | --- |
+| Session workflow | [AGENTS.md](AGENTS.md), [STATUS.md](STATUS.md), [archive](docs/status-archive.md) | When to read and update docs | Check required sections | done |
+| Architecture and task mapping | [ARCHITECTURE.md](ARCHITECTURE.md), [prompt](PROMPT_create_architecture.md) | Task map | Verify links and file inventory | done |
+| Setup and run instructions | [README.md](README.md), [.gitignore](.gitignore), `requirements.txt` | Local configuration | pip check, server smoke test | partial |
+| PB-1 generation | `app/api/generate.py`, `app/services/generation.py` | `generate`, `extract_code` | `tests/test_generate.py` | partial |
+| Provider interface and selection | `app/llm/provider.py`, `app/llm/factory.py` | `LLMProvider`, `get_provider` | `tests/test_providers.py` | partial |
+| OpenAI, OpenRouter and Ollama | `app/llm/openai.py`, `app/llm/ollama.py` | `OpenAIProvider`, `OpenRouterProvider`, `OllamaProvider` | `tests/test_providers.py` | partial |
+| Generation prompt | `app/llm/prompts.py` | `generation_prompt` | `tests/test_generate.py` | done |
+| Generation API and schemas | `app/main.py`, `app/api/schemas.py`, `app/api/generate.py` | `app`, `GenerateRequest`, `GenerateResponse`, `ErrorResponse` | `tests/test_generate.py` | done |
+| Configuration | `app/config.py`, `.env.example` | `Settings`, `get_settings` | `tests/test_providers.py` | done |
+| PB-2 sandbox policy | `app/sandbox/policy.py`, [configuration evidence](docs/sandbox-policy.md) | `SandboxPolicy`, `docker_options` | `tests/sandbox/test_policy.py` | partial |
+| Fixed Docker lifecycle checks | `app/sandbox/lifecycle.py` | `check`, `DeadlineExceeded`, `_cleanup` | `tests/sandbox/test_lifecycle.py` | done |
+| Manual diagnostic recovery | `app/sandbox/recovery.py`, `app/sandbox/lifecycle.py` | `recover`, `CHECK_LABEL`, `NAME_PREFIX` | `tests/sandbox/test_recovery.py` | done |
+| Sandbox execution | `app/sandbox/adapter.py`, `sandbox/python/Dockerfile`, `sandbox/javascript/Dockerfile` | `SandboxAdapter` | `tests/sandbox/test_isolation.py` | planned |
+| PB-3 Workspace A and B | `ui/pages/Workspace.tsx`, `ui/workspace/VariantA.tsx`, `ui/workspace/VariantB.tsx` | `Workspace`, `VariantA`, `VariantB` | `tests/ui/workspace.spec.ts` | planned |
+| PB-4 five-person study | `docs/research/workspace-study.md` | Protocol and observations | Team study records | planned |
+| Test execution | `app/api/test.py`, `app/services/testing.py` | `test_code`, `run_tests` | `tests/test_testing.py` | planned |
+| Self-Repair | `app/api/repair.py`, `app/services/repair.py` | `repair`, `run_with_repair` | `tests/test_repair.py` | planned |
+| Login and guest access | `ui/pages/Login.tsx` | `Login` | `tests/ui/login.spec.ts` | planned |
+| Editor and mobile layout | `ui/workspace/Editor.tsx`, `ui/styles/workspace.css` | `Editor` | `tests/ui/mobile.spec.ts` | planned |
+| Analysis and results | `ui/pages/Analysis.tsx` | `Analysis` | `tests/ui/analysis.spec.ts` | planned |
+| Profile and history | `ui/pages/Profile.tsx` | `Profile` | `tests/ui/profile.spec.ts` | planned |
+| All UI text | `ui/locales/ru.json`, later `ui/locales/kk.json` and `ui/locales/en.json` | Locale keys | `tests/ui/locales.spec.ts` | planned |
+| PostgreSQL and history | `app/repositories/tasks.py`, `app/repositories/results.py` | `TaskRepository`, `ResultRepository` | `tests/test_history.py` | planned |
+| Authentication and permissions | `app/api/auth.py`, `app/services/auth.py` | `current_user` | `tests/test_auth.py` | planned |
+| Metrics on 20–40 fixed tasks | `evaluation/tasks.json`, `evaluation/metrics.py` | Pass@1, Pass@3, duration, repair success | `tests/test_metrics.py` | planned |
+| Teacher module | `ui/pages/Teacher.tsx`, `app/api/teacher.py` | `Teacher` | `tests/ui/teacher.spec.ts` | planned |
+| Java, C++ and C# | `app/services/languages.py`, `sandbox/` | Language registry | `tests/test_languages.py` | planned |
+| Static analysis and security metrics | `app/services/analysis.py`, `evaluation/metrics.py` | Bandit, Semgrep, ESLint, security pass rate | `tests/test_analysis.py` | planned |
+
+## File tree
+
+- [backend/app/sandbox/policy.py](backend/app/sandbox/policy.py) defines bounded resource settings and fixed Docker options.
+- [backend/app/sandbox/lifecycle.py](backend/app/sandbox/lifecycle.py) runs only fixed diagnostics with a shared start/wait deadline and scoped cleanup.
+- [tests/sandbox/test_lifecycle.py](tests/sandbox/test_lifecycle.py) simulates Docker responses, deadlines, interruptions and removal failures.
+- [backend/app/sandbox/recovery.py](backend/app/sandbox/recovery.py) removes one identified stopped diagnostic on explicit request.
+- [tests/sandbox/test_recovery.py](tests/sandbox/test_recovery.py) covers identity, state, repeated cleanup and removal errors.
+- [tests/sandbox/test_policy.py](tests/sandbox/test_policy.py) checks the policy without invoking Docker.
+- [docs/sandbox-policy.md](docs/sandbox-policy.md) records configuration evidence and remaining runtime requirements.
+
+- [.gitignore](.gitignore) excludes local credentials, environments and build output.
+- [README.md](README.md) introduces the project and records run readiness.
+- [AGENTS.md](AGENTS.md) defines working rules, security constraints and backlog acceptance criteria.
+- [PROMPT_create_architecture.md](PROMPT_create_architecture.md) specifies how to maintain this map.
+- [ARCHITECTURE.md](ARCHITECTURE.md) maps work to existing and proposed files.
+- [STATUS.md](STATUS.md) records current evidence, active files, next steps and blockers.
+- [docs/status-archive.md](docs/status-archive.md) preserves earlier audit details for historical reference.
+- [requirements.txt](requirements.txt) pins direct runtime and test dependencies.
+- [.env.example](.env.example) lists configuration defaults with a blank key.
+- [backend/app/main.py](backend/app/main.py) registers the router and safe error responses.
+- [backend/app/config.py](backend/app/config.py) loads and validates local settings.
+- [backend/app/api/schemas.py](backend/app/api/schemas.py) defines input and output models.
+- [backend/app/api/generate.py](backend/app/api/generate.py) handles generation requests.
+- [backend/app/services/generation.py](backend/app/services/generation.py) coordinates generation and extracts source.
+- [backend/app/llm/prompts.py](backend/app/llm/prompts.py) separates instructions from task text.
+- [backend/app/llm/provider.py](backend/app/llm/provider.py) enforces timeouts and translates upstream failures.
+- [backend/app/llm/factory.py](backend/app/llm/factory.py) selects the configured adapter.
+- [backend/app/llm/openai.py](backend/app/llm/openai.py) handles OpenAI and OpenRouter Chat Completions.
+- [backend/app/llm/ollama.py](backend/app/llm/ollama.py) handles non-streaming Ollama chat.
+- [tests/test_generate.py](tests/test_generate.py) checks the API with a fake generator.
+- [tests/test_providers.py](tests/test_providers.py) checks configuration and simulated provider HTTP responses.
+
+## Request flow
+
+Only generation is implemented. Confirm schemas and who supplies tests before adding the other two routes.
+
+- `POST /generate` — `generate` validates the task and language. `get_provider` selects the configured provider. `generation_prompt` and `extract_code` prepare the request and return code without executing it.
+- Planned `POST /test` — `test_code` validates the request. `run_tests` selects pytest or Jest. Only `SandboxAdapter` may execute the submitted code and tests in an isolated container.
+- Planned `POST /repair` — `repair` prepares a short, redacted failure summary for the provider. `run_with_repair` coordinates the proposed full loop with up to three test runs and two repairs. Return the final code, test results and `passed` or `failed`.
+
+Keep editable practice tests separate from the fixed evaluation set. The entry point for the full loop still needs approval.
+
+## LLM providers
+
+`LLMProvider.generate` uses the selected adapter. OpenRouter defaults to `nvidia/nemotron-3.5-lightning:free` and has five [live checks](STATUS.md#done). Settings are cached until restart. The `repair` method is planned.
+
+| Selection in local `.env` | Settings |
+| --- | --- |
+| `LLM_PROVIDER=openai` and `OPENAI_BACKEND=openai` | `OPENAI_API_KEY`, `OPENAI_MODEL` |
+| `LLM_PROVIDER=openai` and `OPENAI_BACKEND=openrouter` | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`. Response provider remains `openai`. |
+| `LLM_PROVIDER=ollama` | `OLLAMA_BASE_URL` (default `http://localhost:11434`), `OLLAMA_MODEL` |
+| All | `LLM_TIMEOUT_S` |
+
+## Commands
+
+Use the [Windows setup](README.md#local-setup). From the root with the virtual environment active, run `python -m pip install -r requirements.txt`, `python -m uvicorn backend.app.main:app` and `python -m pytest -q`. Tests use fakes. Direct OpenAI and Ollama checks are pending.
+
+## Sandbox rules
+
+The [mandatory security rules](AGENTS.md#5-security-mandatory) apply to generated and user code, including tests. No execution on the host or in the API process. If isolation is unavailable, stop execution.
+
+- Require `--network none`, non-root `--user`, `--read-only`, `--cap-drop ALL` and `--security-opt no-new-privileges`.
+- Bound memory, CPUs, processes and execution time. Use a size-limited `--tmpfs /tmp` only when needed.
+- Never mount the Docker socket. Keep secrets out of prompts, logs and version control.

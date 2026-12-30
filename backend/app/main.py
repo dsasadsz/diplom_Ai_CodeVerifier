@@ -1,0 +1,23 @@
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from .api.generate import router
+from .config import ConfigurationError
+
+app = FastAPI(title="AI-CodeVerifier")
+app.include_router(router)
+
+
+@app.exception_handler(ConfigurationError)
+async def configuration_error(request: Request, exc: ConfigurationError):
+    return JSONResponse(status_code=503, content={"detail": str(exc)})
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_input(request: Request, exc: RequestValidationError):
+    # Avoid echoing user input, including accidentally submitted credentials.
+    return JSONResponse(
+        status_code=422,
+        content={"detail": "Provide only a non-empty task and language (python or javascript)."},
+    )
