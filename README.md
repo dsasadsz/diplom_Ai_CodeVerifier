@@ -2,7 +2,7 @@
 
 AI-CodeVerifier is a student capstone project. The goal is to turn a task description into Python or JavaScript, run tests in an isolated container, and use failures to guide repairs.
 
-The FastAPI backend implements `POST /generate`. It returns untrusted source text without executing it. Both provider adapters have offline tests. Manual verification with real models is pending. The product UI, sandbox and repair loop are planned.
+The FastAPI backend implements `POST /generate`. It returns untrusted source text without executing it. Five live OpenRouter responses were reviewed manually. See [verification results](STATUS.md#done). The product UI, sandbox and repair loop are planned.
 
 ## Local setup
 
@@ -19,7 +19,7 @@ The tests use fake responses and need no credentials, Docker or model server. Fo
 
 | Provider | Configuration | Prerequisite |
 | --- | --- | --- |
-| OpenRouter (example configuration) | `LLM_PROVIDER=openai`, `OPENAI_BACKEND=openrouter`, `OPENROUTER_MODEL=nvidia/nemotron-3.5-super-vl:free` | Set `OPENROUTER_API_KEY` locally. The free NVIDIA endpoint logs usage. Keep confidential and personal data out of tasks. |
+| OpenRouter (example configuration) | `LLM_PROVIDER=openai`, `OPENAI_BACKEND=openrouter`, `OPENROUTER_MODEL=nvidia/nemotron-3.5-lightning:free` | Set `OPENROUTER_API_KEY` locally. Keep confidential and personal data out of tasks. |
 | Ollama (fallback without configuration) | `LLM_PROVIDER=ollama`, `OLLAMA_BASE_URL=http://localhost:11434`, `OLLAMA_MODEL=qwen2.5-coder` | A running local server with the chosen model available |
 | OpenAI | `LLM_PROVIDER=openai`, `OPENAI_BACKEND=openai`, `OPENAI_MODEL=gpt-4o-mini`, `OPENAI_API_KEY` | A key with access to the selected model. Requests transmit the task to OpenAI and can incur charges. |
 

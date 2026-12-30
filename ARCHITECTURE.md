@@ -78,7 +78,7 @@ Keep editable practice tests separate from the fixed evaluation set. The entry p
 
 ## LLM providers
 
-`LLMProvider.generate` uses the selected adapter. Both adapters have offline coverage. Live checks and `repair` are pending. Settings are cached until restart.
+`LLMProvider.generate` uses the selected adapter. OpenRouter defaults to `nvidia/nemotron-3.5-lightning:free` and has five [live checks](STATUS.md#done). Settings are cached until restart. The `repair` method is planned.
 
 | Selection in local `.env` | Settings |
 | --- | --- |
@@ -89,7 +89,7 @@ Keep editable practice tests separate from the fixed evaluation set. The entry p
 
 ## Commands
 
-For either provider, use the [Windows setup](README.md#local-setup). From the root with the virtual environment active, run `python -m pip install -r requirements.txt`, `python -m uvicorn backend.app.main:app` and `python -m pytest -q`. Tests use fakes. Five manual tasks per provider remain pending.
+Use the [Windows setup](README.md#local-setup). From the root with the virtual environment active, run `python -m pip install -r requirements.txt`, `python -m uvicorn backend.app.main:app` and `python -m pytest -q`. Tests use fakes. Direct OpenAI and Ollama checks are pending.
 
 ## Sandbox rules
 

@@ -14,7 +14,7 @@ class Settings(BaseModel):
     OPENAI_MODEL: str = "gpt-4o-mini"
     OPENAI_BACKEND: Literal["openai", "openrouter"] = "openai"
     OPENROUTER_API_KEY: SecretStr = SecretStr("")
-    OPENROUTER_MODEL: str = "nvidia/nemotron-3.5-super-vl:free"
+    OPENROUTER_MODEL: str = "nvidia/nemotron-3.5-lightning:free"
     LLM_TIMEOUT_S: float = Field(default=60, gt=0, allow_inf_nan=False)
 
 

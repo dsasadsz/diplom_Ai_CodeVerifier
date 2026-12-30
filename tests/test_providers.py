@@ -109,7 +109,7 @@ def test_openrouter_backend(request_code):
     async def handler(self, request):
         assert str(request.url) == "https://openrouter.ai/api/v1/chat/completions"
         assert request.headers["authorization"] == "Bearer mock"
-        assert json.loads(request.content)["model"] == "nvidia/nemotron-3.5-super-vl:free"
+        assert json.loads(request.content)["model"] == "nvidia/nemotron-3.5-lightning:free"
         message = {"content": "```python\nprint(1)\n```"}
         return httpx.Response(200, json={"choices": [{"message": message}]})
 
