@@ -2,7 +2,44 @@
 
 AI-CodeVerifier is a student capstone project. The goal is to turn a task description into Python or JavaScript, run tests in an isolated container, and use failures to guide repairs.
 
-The project is starting from scratch. There is no runnable application or test suite yet. Installation, run and test commands will be added with the first implementation.
+The FastAPI backend implements `POST /generate`. It returns untrusted source text without executing it. Both provider adapters have offline tests. Manual verification with real models is pending. The product UI, sandbox and repair loop are planned.
+
+## Local setup
+
+Use Python 3.11 or newer (tested on Windows with Python 3.12). Run in PowerShell from the repository root.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest -q
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+The tests use fake responses and need no credentials, Docker or model server. For live generation, configure one provider in your private root `.env` and restart the API after changing settings.
+
+| Provider | Configuration | Prerequisite |
+| --- | --- | --- |
+| Ollama (default) | `LLM_PROVIDER=ollama`, `OLLAMA_BASE_URL=http://localhost:11434`, `OLLAMA_MODEL=qwen2.5-coder` | A running local server with the chosen model available |
+| OpenAI | `LLM_PROVIDER=openai`, `OPENAI_MODEL=gpt-4o-mini`, `OPENAI_API_KEY` | A key with access to the selected model. Requests transmit the task to OpenAI and can incur charges. |
+
+Set `LLM_TIMEOUT_S` to a positive number of seconds (default 60). Never commit `.env` or put secrets in tasks. Start the API with either configuration.
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+## Generate code
+
+In a second PowerShell window, send a task with `language` set to `python` or `javascript`.
+
+```powershell
+$body = @{ task = 'Write a function that sums two integers'; language = 'python' } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/generate -ContentType 'application/json; charset=utf-8' -Body $body
+```
+
+The response contains `language`, `code` and `provider`. Errors have a `detail` message. HTTP 422 indicates invalid input, 503 invalid configuration, 502 a provider failure or empty response, and 504 a timeout. Do not execute returned code on the host.
+
+For PB-1 acceptance, try at least five tasks per provider across both languages. For example, request a list sum, palindrome check, word counter, temperature conversion and sorted deduplication. Record the model, task, language, response status and manual inspection outcome without storing keys or executing the output.
 
 ## Project documentation
 

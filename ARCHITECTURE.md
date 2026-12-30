@@ -8,23 +8,23 @@
 
 Start with [STATUS.md](STATUS.md). Find your task below and open only the files it lists. If the code disagrees with this map, trust the code and fix the map.
 
-`done` requires evidence, `partial` means some deliverables exist, and `planned` means no implementation is present here. Every path, symbol and test in a planned row is a proposal. Only the file tree lists existing files. No application directories exist yet.
+`done` requires evidence, `partial` means some deliverables exist, and `planned` means no implementation is present here. Every path, symbol and test in a planned row is a proposal. The file tree lists existing files.
 
 ## Task map
 
-For planned work, `app/` means `backend/app/`, `ui/` means `frontend/src/` and `tests/` means repository-level tests. Grouped file names share their preceding directory.
+`app/` means `backend/app/`, `ui/` means `frontend/src/` and `tests/` means repository-level tests.
 
 | Task | Files to edit | Key symbols | Related tests | Status |
 | --- | --- | --- | --- | --- |
 | Session workflow | [AGENTS.md](AGENTS.md), [STATUS.md](STATUS.md), [archive](docs/status-archive.md) | When to read and update docs | Check required sections | done |
 | Architecture and task mapping | [ARCHITECTURE.md](ARCHITECTURE.md), [prompt](PROMPT_create_architecture.md) | Task map | Verify links and file inventory | done |
-| Setup and run instructions | [README.md](README.md), [.gitignore](.gitignore) | Local configuration | Ignore checks, run commands pending | partial |
-| PB-1 generation | `app/api/generate.py`, `app/services/generation.py` | `generate`, `extract_code` | `tests/test_generate.py` | planned |
-| Provider interface and selection | `app/llm/provider.py`, `app/llm/factory.py` | `LLMProvider`, `get_provider` | `tests/test_provider.py` | planned |
-| OpenAI and Ollama | `app/llm/openai.py`, `app/llm/ollama.py` | `OpenAIProvider`, `OllamaProvider` | `tests/test_providers.py` | planned |
-| Prompts | `app/llm/prompts.py` | `generation_prompt`, `repair_prompt` | `tests/test_prompts.py` | planned |
-| API entry point and schemas | `app/main.py`, `app/api/schemas.py` | `app`, `GenerateRequest`, `TestRequest`, `RepairRequest` | `tests/test_schemas.py` | planned |
-| Configuration | `app/config.py`, `.env.example` | `Settings` | `tests/test_config.py` | planned |
+| Setup and run instructions | [README.md](README.md), [.gitignore](.gitignore), `requirements.txt` | Local configuration | pip check, server smoke test | partial |
+| PB-1 generation | `app/api/generate.py`, `app/services/generation.py` | `generate`, `extract_code` | `tests/test_generate.py` | partial |
+| Provider interface and selection | `app/llm/provider.py`, `app/llm/factory.py` | `LLMProvider`, `get_provider` | `tests/test_providers.py` | partial |
+| OpenAI and Ollama | `app/llm/openai.py`, `app/llm/ollama.py` | `OpenAIProvider`, `OllamaProvider` | `tests/test_providers.py` | partial |
+| Generation prompt | `app/llm/prompts.py` | `generation_prompt` | `tests/test_generate.py` | done |
+| Generation API and schemas | `app/main.py`, `app/api/schemas.py` | `app`, `GenerateRequest`, `GenerateResponse` | `tests/test_generate.py` | done |
+| Configuration | `app/config.py`, `.env.example` | `Settings`, `get_settings` | `tests/test_providers.py` | done |
 | PB-2 sandbox isolation | `app/sandbox/adapter.py`, `sandbox/python/Dockerfile`, `sandbox/javascript/Dockerfile` | `SandboxAdapter` | `tests/sandbox/test_isolation.py` | planned |
 | PB-3 Workspace A and B | `ui/pages/Workspace.tsx`, `ui/workspace/VariantA.tsx`, `ui/workspace/VariantB.tsx` | `Workspace`, `VariantA`, `VariantB` | `tests/ui/workspace.spec.ts` | planned |
 | PB-4 five-person study | `docs/research/workspace-study.md` | Protocol and observations | Team study records | planned |
@@ -51,22 +51,36 @@ For planned work, `app/` means `backend/app/`, `ui/` means `frontend/src/` and `
 - [ARCHITECTURE.md](ARCHITECTURE.md) maps work to existing and proposed files.
 - [STATUS.md](STATUS.md) records current evidence, active files, next steps and blockers.
 - [docs/status-archive.md](docs/status-archive.md) preserves earlier audit details for historical reference.
+- [requirements.txt](requirements.txt) pins direct runtime and test dependencies.
+- [.env.example](.env.example) lists configuration defaults with a blank key.
+- [backend/app/main.py](backend/app/main.py) registers the router and safe error responses.
+- [backend/app/config.py](backend/app/config.py) loads and validates local settings.
+- [backend/app/api/schemas.py](backend/app/api/schemas.py) defines input and output models.
+- [backend/app/api/generate.py](backend/app/api/generate.py) handles generation requests.
+- [backend/app/services/generation.py](backend/app/services/generation.py) coordinates generation and extracts source.
+- [backend/app/llm/prompts.py](backend/app/llm/prompts.py) separates instructions from task text.
+- [backend/app/llm/provider.py](backend/app/llm/provider.py) enforces timeouts and translates upstream failures.
+- [backend/app/llm/factory.py](backend/app/llm/factory.py) selects the configured adapter.
+- [backend/app/llm/openai.py](backend/app/llm/openai.py) handles OpenAI Chat Completions.
+- [backend/app/llm/ollama.py](backend/app/llm/ollama.py) handles non-streaming Ollama chat.
+- [tests/test_generate.py](tests/test_generate.py) checks the API with a fake generator.
+- [tests/test_providers.py](tests/test_providers.py) checks configuration and simulated provider HTTP responses.
 
 ## Request flow
 
-All three routes are planned. Confirm schemas and who supplies tests before implementation. Keep provider logic separate from orchestration and give one controller ownership of the retry budget.
+Only generation is implemented. Confirm schemas and who supplies tests before adding the other two routes.
 
 - `POST /generate` — `generate` validates the task and language. `get_provider` selects the configured provider. `generation_prompt` and `extract_code` prepare the request and return code without executing it.
-- `POST /test` — `test_code` validates the request. `run_tests` selects pytest or Jest. Only `SandboxAdapter` may execute the submitted code and tests in an isolated container.
-- `POST /repair` — `repair` prepares a short, redacted failure summary for the provider. `run_with_repair` coordinates the proposed full loop with up to three test runs and two repairs. Return the final code, test results and `passed` or `failed`.
+- Planned `POST /test` — `test_code` validates the request. `run_tests` selects pytest or Jest. Only `SandboxAdapter` may execute the submitted code and tests in an isolated container.
+- Planned `POST /repair` — `repair` prepares a short, redacted failure summary for the provider. `run_with_repair` coordinates the proposed full loop with up to three test runs and two repairs. Return the final code, test results and `passed` or `failed`.
 
 Keep editable practice tests separate from the fixed evaluation set. The entry point for the full loop still needs approval.
 
 ## LLM providers
 
-Both providers are required. The planned `LLMProvider` interface exposes `generate` and `repair`. Keep provider-specific requests and error handling in `backend/app/llm/`. Distinguish timeouts, empty responses and provider errors.
+`LLMProvider.generate` uses the selected adapter. Both adapters have offline coverage. Live checks and `repair` are pending. Settings are cached until restart.
 
-| Selection in local `.env` | Planned settings |
+| Selection in local `.env` | Settings |
 | --- | --- |
 | `LLM_PROVIDER=openai` | `OPENAI_API_KEY`, `OPENAI_MODEL` |
 | `LLM_PROVIDER=ollama` | `OLLAMA_BASE_URL` (default `http://localhost:11434`), `OLLAMA_MODEL` |
@@ -74,12 +88,7 @@ Both providers are required. The planned `LLMProvider` interface exposes `genera
 
 ## Commands
 
-No install, run or application test commands exist for either provider. Add verified commands to [README.md](README.md) with PB-1. Do not open `.env`.
-
-| Provider | Install | Run | Test |
-| --- | --- | --- | --- |
-| OpenAI | planned | planned | Offline fake plus five or more manual tasks planned |
-| Ollama | planned | planned | Offline fake plus five or more manual tasks planned |
+For either provider, use the [Windows setup](README.md#local-setup). From the root with the virtual environment active, run `python -m pip install -r requirements.txt`, `python -m uvicorn backend.app.main:app` and `python -m pytest -q`. Tests use fakes. Five manual tasks per provider remain pending.
 
 ## Sandbox rules
 
