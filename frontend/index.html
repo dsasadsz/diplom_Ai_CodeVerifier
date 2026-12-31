@@ -97,8 +97,13 @@
             <textarea id="tests" rows="7" required spellcheck="false" maxlength="65536"></textarea>
           </label>
         </div>
+        <label class="repair-task" for="repairTask" data-t="repairTask"></label>
+        <textarea id="repairTask" maxlength="8192" rows="2"></textarea>
+        <p id="repairNotice" data-t="repairNotice"></p>
         <div class="actions">
           <button class="primary" id="run" data-t="run"></button>
+          <button type="submit" id="repair" aria-describedby="repairNotice" data-t="repair"></button>
+          <button type="button" class="quiet" id="restore" data-t="restore" hidden></button>
           <span role="status" id="outcome"></span>
         </div>
         <pre id="report" tabindex="0" hidden></pre>
