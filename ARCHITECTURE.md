@@ -36,7 +36,8 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 | Self-Repair | `app/api/repair.py`, `app/api/schemas.py`, `app/services/repair.py`, `app/llm/prompts.py` | `repair`, `run_with_repair`, `failure_summary`, `repair_prompt` | `tests/test_repair.py`, live Docker and OpenRouter | done |
 | Workspace repair action | `frontend/index.html`, `ui/workspace.js`, `ui/workspace.css`, `ui/locales/ru.json` | `showRepair`, `checkForm.onsubmit` | `tests/test_workspace.py`, Playwright | done |
 | Login and guest access | `ui/pages/Login.tsx` | `Login` | `tests/ui/login.spec.ts` | planned |
-| Editor and mobile layout | `ui/workspace/Editor.tsx`, `ui/styles/workspace.css` | `Editor` | `tests/ui/mobile.spec.ts` | planned |
+| Workspace highlighting, statuses, errors and mobile layout | `frontend/index.html`, `ui/highlight.js`, `ui/workspace.js`, `ui/workspace.css`, `ui/locales/ru.json` | `highlight`, `editorHighlight`, `showOutcome`, `validRun`, `validRepair`, `runReport` | `tests/test_workspace.py`, `tests/browser/workspace_smoke.py`, `tests/browser/workspace_integration.py` | [done for both layouts and languages](STATUS.md#workspace-live-review) |
+| React/Monaco editor migration | `ui/workspace/Editor.tsx`, `ui/styles/workspace.css` | `Editor` | `tests/ui/mobile.spec.ts` | planned |
 | Analysis and results | `ui/pages/Analysis.tsx` | `Analysis` | `tests/ui/analysis.spec.ts` | planned |
 | Profile and history | `ui/pages/Profile.tsx` | `Profile` | `tests/ui/profile.spec.ts` | planned |
 | Russian Workspace text | `ui/locales/ru.json` | Locale keys | `tests/test_workspace.py` | done |
@@ -63,11 +64,14 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 
 - [backend/workspace.py](backend/workspace.py) mounts the optional static preview alongside the original API.
 - [frontend/index.html](frontend/index.html) defines the shared accessible form, result panel and help dialog.
-- [frontend/src/workspace.js](frontend/src/workspace.js) handles layout, generation, testing, repair reports and restoration.
+- [frontend/src/workspace.js](frontend/src/workspace.js) handles layout, generation, response validation, testing, repair reports and restoration.
+- [frontend/src/highlight.js](frontend/src/highlight.js) renders basic lexical highlighting with inert text nodes and synchronizes native textarea mirrors.
 - [frontend/src/workspace.css](frontend/src/workspace.css) styles both responsive layouts.
 - [frontend/src/tiles.svg](frontend/src/tiles.svg) illustrates the focus view.
 - [frontend/src/locales/ru.json](frontend/src/locales/ru.json) contains Russian interface strings and examples.
 - [tests/test_workspace.py](tests/test_workspace.py) checks assets, localization and same-origin generation with a fake provider.
+- [tests/browser/workspace_smoke.py](tests/browser/workspace_smoke.py) checks the two Workspace layouts at desktop and narrow mobile widths with every API action intercepted.
+- [tests/browser/workspace_integration.py](tests/browser/workspace_integration.py) exercises the actual Workspace API, provider adapter and repair controller from a browser with scripted HTTP and Docker runner boundaries, without loading private configuration or executing submitted code.
 
 - [backend/app/sandbox/policy.py](backend/app/sandbox/policy.py) defines bounded resource settings and fixed Docker options.
 - [backend/app/sandbox/lifecycle.py](backend/app/sandbox/lifecycle.py) runs only fixed diagnostics with a shared start/wait deadline and scoped cleanup.
@@ -101,7 +105,7 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 
 ## Request flow
 
-The optional [Workspace preview](README.md#workspace-preview) serves `/workspace/?variant=a` or `?variant=b`. Both post the task and language to `/generate`. The browser assigns output to `textContent` and labels it untested. No code is evaluated or saved by the UI.
+The optional [Workspace preview](README.md#workspace-preview) serves `/workspace/?variant=a` or `?variant=b`. Both post the task and language to `/generate`. The browser creates text nodes and fixed-class lexical highlight spans for source, labels it untested and keeps native textareas as the editable source of truth. Run output is assigned only to `textContent`. Malformed success responses are rejected before solution changes. No code is evaluated or saved by the UI.
 
 Generation, testing and repair are explicit actions. Only the user edits the tests.
 
@@ -124,7 +128,7 @@ Generation and repair share `LLMProvider.generate` with separate prompts. OpenRo
 
 ## Commands
 
-Use the [Windows setup](README.md#local-setup). From the root with the virtual environment active, run `python -m pip install -r requirements.txt`, `python -m uvicorn backend.app.main:app` and `python -m pytest -q`. Tests use fakes. Direct OpenAI and Ollama checks are pending.
+Use the [Windows setup](README.md#local-setup). From the root with the virtual environment active, run `python -m pip install -r requirements.txt`, `python -m uvicorn backend.app.main:app` and `python -m pytest -q`. Tests use fakes. With Playwright and Chromium available, run `python tests/browser/workspace_smoke.py` for the offline browser regression suite and `python tests/browser/workspace_integration.py` for the browser-to-API integration suite. Direct OpenAI and Ollama checks are pending.
 
 ## Sandbox rules
 

@@ -51,7 +51,8 @@ def test_layout_and_locale(variant):
     assert set(locale["samples"]) == set(locale["instructions"]) == markup.languages
     for sample in locale["samples"].values():
         assert sample["code"] and sample["tests"]
-    for key in ("passed", "failed", "timeout", "check422", "check429", "check503"):
+    for key in ("passed", "failed", "timeout", "check422", "check429", "check502", "check503",
+                "check504", "invalidResponse", "noOutput"):
         assert locale[key]
     for key in ("repair", "repairing", "repairNotice", "restore", "attempt", "initialPass",
                 "repairPassed", "repairLimit", "repairTimeout", "repairRepeat", "repairCount"):
@@ -63,7 +64,7 @@ def test_layout_and_locale(variant):
         assert locale[f"error{status}"]
 
 
-@pytest.mark.parametrize("asset", ["workspace.css", "workspace.js", "tiles.svg"])
+@pytest.mark.parametrize("asset", ["workspace.css", "workspace.js", "highlight.js", "tiles.svg"])
 def test_preview_assets(asset):
     assert request("GET", f"/workspace/src/{asset}").status_code == 200
 

@@ -46,7 +46,59 @@ Use this command instead of the API-only command above to serve both HTML protot
 
 Enter a task or select an example, choose Python or JavaScript, then generate with the main button or Ctrl+Enter (Command+Enter on macOS). Examples replace the current input. Switching views preserves the task and result in memory. Reloading clears the result. Stopping the browser wait may leave a provider request running.
 
-Generation uses your configured provider. Keep sensitive information out of tasks. Run `.\.venv\Scripts\python.exe -m pytest -q tests/test_workspace.py` for offline preview checks.
+Generation uses your configured provider; keep sensitive information out of tasks. For now use the OpenRouter free model shown in [Local setup](#local-setup). Generated source is highlighted but explicitly marked untested. The solution and test editors retain native textarea editing and show basic Python and JavaScript lexical highlighting (keywords, strings, numbers and comments). This is not a parser or Monaco; complex syntax may be colored approximately. Long source lines scroll inside the editors rather than widening the page.
+
+### Verify the Workspace
+
+Run the regular offline tests from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest -q tests/test_workspace.py
+```
+
+With Python Playwright and its Chromium browser already available in the verification environment, run the separate browser smoke suite:
+
+```powershell
+.\.venv\Scripts\python.exe tests/browser/workspace_smoke.py
+```
+
+No additional runtime dependencies are required by the Workspace. The suite starts a temporary loopback server, intercepts all three API actions and checks both variants at 1440 × 900 and 320 × 720. It covers highlighting, literal untrusted output, transfer, editor scrolling, pending controls, Passed/Failed/Timeout, validation, server/network/malformed-response handling, Self-Repair run reports and restoration. It never contacts a model or runs submitted code.
+
+For an additional offline browser-to-API integration check, run:
+
+```powershell
+.\.venv\Scripts\python.exe tests/browser/workspace_integration.py
+```
+
+With an existing Windows Chrome installation, run both suites from the Python environment containing Playwright and the project dependencies. Adjust the executable path as needed.
+
+```powershell
+$chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+python tests/browser/workspace_smoke.py --browser-executable $chrome
+python tests/browser/workspace_integration.py --browser-executable $chrome
+```
+
+The integration suite starts the actual Workspace and FastAPI application, sends real browser requests to `/generate`, `/test` and `/repair`, and uses the actual schemas, OpenRouter HTTP adapter, prompt construction and repair loop. Only the provider HTTP transport and Docker runner are replaced by scripted test doubles. Private configuration is not loaded. The four scenarios cover both languages in Workspace A (1440 × 900) and B (320 × 720), including API validation, generation errors and recovery, initial pass, successful repair, repeated code, exhausted repair budget, timeout, provider failure, unavailable sandbox, unchanged tests and restore.
+
+### Live Workspace review checklist
+
+Offline suite success is not evidence of real Docker execution or live provider availability. Before approving the UI milestone, run the [local setup](#local-setup) and [runner image setup](#run-editable-tests), then start the Workspace with the existing free OpenRouter configuration. Do not execute generated or edited source directly on the host.
+
+1. For each language (Python and JavaScript), insert the built-in sample and run its tests. Expect a green Passed result and duration.
+2. Change the solution's addition to subtraction without changing the tests. Run the tests again; expect a red Failed result with the runner output.
+3. Select **Проверить и исправить** and review the ordered runs. With an available free model, check whether the original failure is repaired within three runs and two model replies; do not treat the provider as guaranteed to repair it. Confirm that the tests remain identical.
+4. If generated repair code changed the editor, use **Вернуть исходный код**. Confirm the original solution returns and stale results clear.
+5. Generate an addition solution, transfer it to the test editor, and supply matching tests. For JavaScript, request a CommonJS export supported by the runner. Verify syntax highlighting and correct source transfer.
+6. Repeat the workflow in both Workspace layouts, including a narrow mobile viewport. Record actual status, duration, run/model count and any errors, without storing credentials or personal data.
+
+After the last run, confirm that no new submission containers remain. Compare with the same command before starting if another session is active.
+
+```powershell
+docker ps -a --filter label=ai-codeverifier.submission --format '{{.ID}} {{.Status}}'
+```
+
+Keep the live review pending if Docker, the free model or its credentials are unavailable. See the [PR #6 live results](STATUS.md#workspace-live-review). Merge only after owner approval.
 
 ## Run editable tests
 
@@ -75,13 +127,13 @@ $body = @{
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/test -ContentType 'application/json; charset=utf-8' -Body $body
 ```
 
-A completed request returns `status` (`passed`, `failed` or `timeout`), `output` and `duration_ms`. HTTP 422 means invalid fields, 429 means both slots are busy and 503 means infrastructure failure. See [runner limits and evidence](docs/sandbox-policy.md#submission-runs).
+A completed request returns `status` (`passed`, `failed` or `timeout`), `output` and `duration_ms`. The Workspace presents distinct Russian status labels, duration and a separately labeled run report. Pending requests lock editors; editing afterward clears stale reports. HTTP 422 means invalid fields, 429 means both slots are busy and 503 means infrastructure failure. Request and malformed-response errors are shown separately from test failures. The draft is retained. A one-run repair response must return the submitted source. A later run must report a different candidate. See [runner limits and evidence](docs/sandbox-policy.md#submission-runs).
 
 Keep this development server on loopback. It has no authentication. Use a trusted local Docker context and images built from this repository. A passing result describes the supplied tests only. Do not use the result for trusted grading.
 
 ## Self-Repair
 
-Start the [Workspace](README.md#workspace-preview) with both [runner images](README.md#run-editable-tests) available. Expand **Проверка кода в Docker**, insert a sample, then select **Проверить и исправить**. The original sample should pass without a model call. To try a repair, change the addition in the solution to subtraction, leave the tests unchanged and select the same action. Review the final code, each test report and the model call count. **Вернуть исходный код** restores the solution from before the repair.
+Start the [Workspace](README.md#workspace-preview) with both [runner images](README.md#run-editable-tests) available. Expand **Проверка кода в Docker**, insert a sample, then select **Проверить и исправить**. The original sample should pass without a model call. To try a repair, change the addition in the solution to subtraction, leave the tests unchanged and select the same action. Review the final code, the localized overall status, each labeled run report with its duration, and the model call count. **Вернуть исходный код** restores the solution from before the repair.
 
 **Privacy:** When a test fails, the configured provider receives the solution, original tests, optional task and a short failure summary. The summary contains only recognized error types, matchers and source locations. Free-form test output stays out of prompts. Common credential patterns block submission to the provider, but detection is incomplete. Keep secrets and personal information out of all fields.
 

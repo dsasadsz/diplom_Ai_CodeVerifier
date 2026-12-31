@@ -1,3 +1,5 @@
+import {highlight, editorHighlight} from "./highlight.js";
+
 const $ = selector => document.querySelector(selector);
 const all = selector => document.querySelectorAll(selector);
 const locale = await fetch(new URL("./locales/ru.json", import.meta.url));
@@ -154,17 +156,17 @@ form.onsubmit = async event => {
       return;
     }
     const output = await response.json();
-    if (output.language !== language || typeof output.code !== "string" || !output.code.trim()) {
-      status("error", t.error502, performance.now() - start);
+    if (!output || output.language !== language || typeof output.code !== "string" || !output.code.trim()) {
+      status("error", t.invalidResponse, performance.now() - start);
       return;
     }
-    // Model output is untrusted. Keep it as plain text, including HTML and Markdown.
-    code.textContent = output.code;
+    // Source is displayed as inert text nodes with lexical highlighting.
+    highlight(code, output.code, language);
     $("#file").textContent = t.files[language];
     status("success", "", performance.now() - start);
-  } catch {
+  } catch (error) {
     const cancelled = active.signal.aborted;
-    status(cancelled ? "cancelled" : "error", cancelled ? t.cancelled : t.errorGeneric, performance.now() - start);
+    status(cancelled ? "cancelled" : "error", cancelled ? t.cancelled : error instanceof SyntaxError ? t.invalidResponse : t.errorGeneric, performance.now() - start);
   } finally {
     active = null;
     busy(false);
@@ -200,6 +202,10 @@ const repair = $("#repair");
 const repairTask = $("#repairTask");
 const restore = $("#restore");
 let originalCode = "";
+const refreshEditors = [solution, tests].map(editor => editorHighlight(editor, () => checkLanguage.value));
+function updateEditors() {
+  for (const refresh of refreshEditors) refresh();
+}
 
 function forgetOriginal() {
   originalCode = "";
@@ -208,6 +214,7 @@ function forgetOriginal() {
 
 restore.onclick = () => {
   solution.value = originalCode;
+  updateEditors();
   forgetOriginal();
   clearReport();
   solution.focus();
@@ -215,6 +222,7 @@ restore.onclick = () => {
 
 function clearReport() {
   outcome.textContent = "";
+  outcome.hidden = true;
   delete outcome.dataset.status;
   report.textContent = "";
   report.hidden = true;
@@ -225,12 +233,17 @@ checkForm.oninput = event => {
   if (event.target === solution || event.target === checkLanguage) forgetOriginal();
   clearReport();
 };
-checkLanguage.onchange = clearReport;
+checkLanguage.onchange = () => {
+  forgetOriginal();
+  updateEditors();
+  clearReport();
+};
 $("#sample").onclick = () => {
   if ((solution.value || tests.value) && !confirm(t.replaceSample)) return;
   const sample = t.samples[checkLanguage.value];
   solution.value = sample.code;
   tests.value = sample.tests;
+  updateEditors();
   repairTask.value = "";
   forgetOriginal();
   clearReport();
@@ -240,6 +253,7 @@ $("#useResult").onclick = () => {
   if (solution.value && solution.value !== code.textContent && !confirm(t.replaceDraft)) return;
   checkLanguage.value = lastRequest.language;
   solution.value = code.textContent;
+  updateEditors();
   repairTask.value = lastRequest.task.slice(0, repairTask.maxLength);
   forgetOriginal();
   clearReport();
@@ -248,30 +262,78 @@ $("#useResult").onclick = () => {
   $("#checks").scrollIntoView({block: "start"});
 };
 
+function showOutcome(state, description = "") {
+  outcome.dataset.status = state;
+  const heading = document.createElement("strong");
+  heading.textContent = t[state];
+  outcome.replaceChildren(heading);
+  if (description) {
+    const detail = document.createElement("span");
+    detail.textContent = description;
+    outcome.append(detail);
+  }
+  outcome.hidden = false;
+}
+
+function validRun(result) {
+  return result && ["passed", "failed", "timeout"].includes(result.status) &&
+    typeof result.output === "string" && Number.isSafeInteger(result.duration_ms) &&
+    result.duration_ms >= 0;
+}
+
+function validRepair(result, original) {
+  if (!result || !["passed", "timeout", "limit", "unchanged"].includes(result.reason) ||
+      typeof result.code !== "string" || !result.code.trim() ||
+      result.code.length > 65536 || result.code.includes("\0") ||
+      !Array.isArray(result.runs) || result.runs.length < 1 || result.runs.length > 3 ||
+      !result.runs.every(validRun) || !Number.isInteger(result.repairs) ||
+      result.repairs < 0 || result.repairs > 2) return false;
+  // The first run tests the submitted source. Further runs require a new candidate.
+  if (result.runs.length === 1 ? result.code !== original : result.code.trim() === original.trim()) return false;
+  const last = result.runs.at(-1).status;
+  const expected = result.reason === "passed" ? "passed" : result.reason === "timeout" ? "timeout" : "failed";
+  return result.status === (expected === "passed" ? "passed" : "failed") && last === expected &&
+    result.runs.slice(0, -1).every(attempt => attempt.status === "failed") &&
+    result.repairs === result.runs.length - 1 + Number(result.reason === "unchanged");
+}
+
+function runReport(attempt, index) {
+  const article = document.createElement("section");
+  article.className = "run-report";
+  const heading = document.createElement("h3");
+  const badge = document.createElement("span");
+  badge.className = "run-status";
+  badge.dataset.status = attempt.status;
+  badge.textContent = t[attempt.status];
+  heading.append(t.attempt + " " + index, badge, attempt.duration_ms + " " + t.milliseconds);
+  const output = document.createElement("pre");
+  output.tabIndex = 0;
+  output.textContent = attempt.output || t.noOutput;
+  article.append(heading, output);
+  return article;
+}
+
 function showRepair(result, original) {
+  if (!validRepair(result, original)) {
+    showOutcome("error", t.invalidResponse);
+    return;
+  }
   const reasons = {
     passed: result.repairs ? t.repairPassed : t.initialPass,
     timeout: t.repairTimeout,
     limit: t.repairLimit,
     unchanged: t.repairRepeat,
   };
-  if (!Object.hasOwn(reasons, result.reason) || !result.runs?.length || !result.code) {
-    outcome.textContent = t.checkGeneric;
-    return;
-  }
   if (result.code !== original) {
     originalCode = original;
     solution.value = result.code;
+    updateEditors();
     restore.hidden = false;
   }
-  outcome.dataset.status = result.status;
-  outcome.textContent = reasons[result.reason];
-  const reports = result.runs.map((attempt, index) => {
-    const title = [t.attempt, index + 1, "·", t[attempt.status], "·",
-      attempt.duration_ms, t.milliseconds].join(" ");
-    return [title, attempt.output].filter(Boolean).join("\n");
-  });
-  report.textContent = [t.repairCount + " " + result.repairs, ...reports].join("\n\n");
+  showOutcome(result.status, reasons[result.reason]);
+  const count = document.createElement("p");
+  count.textContent = t.repairCount + ": " + result.repairs;
+  report.append(count, ...result.runs.map((attempt, index) => runReport(attempt, index + 1)));
   report.hidden = false;
 }
 
@@ -283,13 +345,16 @@ checkForm.onsubmit = async event => {
   const body = {language: checkLanguage.value, code: solution.value, tests: tests.value};
   if (repairing) body.task = repairTask.value;
   if (![body.code, body.tests].every(value => value.trim() && value.length <= 65536)) {
-    outcome.textContent = t.check422;
+    showOutcome("error", t.check422);
+    (!body.code.trim() || body.code.length > 65536 ? solution : tests).focus();
     return;
   }
   const controls = [run, repair, repairTask, restore, solution, tests, checkLanguage, $("#sample"), $("#useResult")];
   for (const control of controls) control.disabled = true;
   if (repairing) repair.textContent = t.repairing;
   else run.textContent = t.running;
+  checkForm.setAttribute("aria-busy", "true");
+  showOutcome("pending", repairing ? t.repairing : t.running);
   try {
     const response = await fetch(repairing ? "/repair" : "/test", {
       method: "POST",
@@ -298,7 +363,7 @@ checkForm.onsubmit = async event => {
       redirect: "error",
     });
     if (!response.ok) {
-      outcome.textContent = t[(repairing ? "repair" : "check") + response.status] || t.checkGeneric;
+      showOutcome("error", t[(repairing ? "repair" : "check") + response.status] || t.checkGeneric);
       return;
     }
     const result = await response.json();
@@ -306,21 +371,21 @@ checkForm.onsubmit = async event => {
       showRepair(result, body.code);
       return;
     }
-    if (!["passed", "failed", "timeout"].includes(result.status)) {
-      outcome.textContent = t.check503;
+    if (!validRun(result)) {
+      showOutcome("error", t.invalidResponse);
       return;
     }
-    outcome.dataset.status = result.status;
-    outcome.textContent = [t[result.status], "·", result.duration_ms, t.milliseconds].join(" ");
-    report.textContent = result.output;
-    report.hidden = !result.output;
-  } catch {
-    outcome.textContent = t.checkGeneric;
+    showOutcome(result.status, result.duration_ms + " " + t.milliseconds);
+    report.append(runReport(result, 1));
+    report.hidden = false;
+  } catch (error) {
+    showOutcome("error", error instanceof SyntaxError ? t.invalidResponse : t.checkGeneric);
   } finally {
     for (const control of controls) control.disabled = false;
     run.textContent = t.run;
     repair.textContent = t.repair;
-    if (!dialog.open) outcome.scrollIntoView({block: "nearest"});
+    checkForm.setAttribute("aria-busy", "false");
+    if (!dialog.open && $("#checks").open) outcome.scrollIntoView({block: "nearest"});
   }
 };
 

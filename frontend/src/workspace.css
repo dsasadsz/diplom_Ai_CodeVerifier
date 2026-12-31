@@ -167,7 +167,40 @@ dd { font-size: 15px; font-weight: 600; }
 #sample { margin-left: auto; color: var(--violet); }
 #instructions { color: var(--dim); font-size: 14px; margin: 14px 0; }
 .editors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.editors textarea { font: 14px/1.5 Consolas, monospace; margin-top: 6px; tab-size: 4; padding: 12px; }
+.editor-field { min-width: 0; }
+.code-editor { position: relative; margin-top: 6px; min-width: 0; }
+#checkForm .code-editor textarea, .code-editor pre {
+  font: 14px/1.5 Consolas, "Courier New", monospace;
+  font-variant-ligatures: none;
+  letter-spacing: normal;
+  tab-size: 4;
+  padding: 12px;
+  border: 1px solid #d9d7e6;
+  border-radius: 13px;
+  white-space: pre;
+  overflow: auto;
+  overflow-wrap: normal;
+}
+#checkForm .code-editor textarea { position: relative; height: auto; min-height: 170px; }
+.code-editor pre { display: none; position: absolute; inset: 0; max-height: none; min-height: 0; pointer-events: none; scrollbar-color: transparent transparent; }
+.code-editor code { font: inherit; }
+.highlighted pre { display: block; }
+#checkForm .highlighted textarea {
+  color: transparent;
+  caret-color: #f5f3ff;
+  background: transparent;
+  -webkit-text-fill-color: transparent;
+}
+#checkForm .highlighted textarea::selection { background: #7c64db99; }
+#checkForm .highlighted textarea:focus { border-color: #8263f8; }
+.token-keyword { color: #d4b4ff; }
+.token-string { color: #a7e7b5; }
+.token-number { color: #ffc587; }
+.token-comment { color: #b3b4ca; }
+@media (forced-colors: active) {
+  .highlighted pre { display: none; }
+  #checkForm .highlighted textarea { color: CanvasText; -webkit-text-fill-color: CanvasText; caret-color: CanvasText; background: Canvas; }
+}
 #checkForm .actions, #report { margin-top: 16px; }
 .repair-task { display: block; margin-top: 16px; }
 #repairTask { min-height: 60px; padding: 9px 12px; margin-top: 5px; }
@@ -175,14 +208,46 @@ dd { font-size: 15px; font-weight: 600; }
 #repair { color: var(--violet); border: 1px solid #c7b9ff; min-height: 50px; padding: 0 16px; }
 #repair:hover { background: #f3f0ff; }
 #checkForm [disabled] { opacity: .7; }
-#outcome { font-size: 15px; color: #a42a39; font-weight: 600; }
-#outcome[data-status=passed] { color: #08724b; }
-#report { font: 14px/1.5 Consolas, monospace; border-radius: 12px; max-height: 320px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#outcome {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px;
+  margin-top: 16px; padding: 14px; border-radius: 10px; border: 1px solid currentColor;
+  font-size: 15px; color: #52486b; background: #f6f4fc; overflow-wrap: anywhere;
+}
+#outcome strong { font-size: 17px; }
+#outcome[data-status=passed], .run-status[data-status=passed] { color: #08724b; background: #e8f7ee; }
+#outcome[data-status=failed], #outcome[data-status=error], .run-status[data-status=failed] { color: #a42a39; background: #fff0f2; }
+#outcome[data-status=timeout], .run-status[data-status=timeout] { color: #85520a; background: #fff5dc; }
+#report { display: grid; gap: 12px; min-width: 0; }
+.run-report { min-width: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.run-report h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px; margin: 0; font-size: 14px; }
+.run-status { padding: 3px 9px; border-radius: 6px; font-weight: 650; }
+#report pre {
+  font: 14px/1.5 Consolas, monospace; max-height: 320px; min-height: 0;
+  padding: 14px; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.dense #checkForm { padding: 0; }
+#checkForm .actions { align-items: stretch; }
+#checkForm .actions button { min-width: 0; white-space: normal; text-align: center; }
 @media (max-width: 720px) {
   .editors { grid-template-columns: minmax(0, 1fr); }
-  .editors textarea { font-size: 16px; }
+  #checkForm .code-editor textarea, .code-editor pre { font-size: 16px; }
+  #checkForm .bar { align-items: stretch; }
+  #checkLanguage, #sample { min-height: 44px; max-width: 100%; margin-left: 0; }
+  #checkForm .actions button, #useResult { width: 100%; min-height: 44px; }
+  #checks summary { min-height: 44px; }
+  #repairTask { font-size: 16px; }
+  #outcome { flex-direction: column; }
+  #source { max-width: 100%; }
+  #copy, #help, nav a, .languages button, #choices button { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
   [data-state=pending] .message::before { animation: none; }
+}
+
+@media (max-width: 360px) {
+  .languages { gap: 2px; }
+  .languages button { min-width: 0; padding-inline: 4px; }
+  .notice { padding-inline: 14px; }
+  .output .bar h2 { min-width: 0; overflow-wrap: anywhere; }
 }
