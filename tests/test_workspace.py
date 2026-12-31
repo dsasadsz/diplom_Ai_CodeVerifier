@@ -53,6 +53,11 @@ def test_layout_and_locale(variant):
         assert sample["code"] and sample["tests"]
     for key in ("passed", "failed", "timeout", "check422", "check429", "check503"):
         assert locale[key]
+    for key in ("repair", "repairing", "repairNotice", "restore", "attempt", "initialPass",
+                "repairPassed", "repairLimit", "repairTimeout", "repairRepeat", "repairCount"):
+        assert locale[key]
+    for status in (422, 429, 502, 503, 504):
+        assert locale[f"repair{status}"]
     assert len(locale["exampleList"]) == 3
     for status in (422, 502, 503, 504):
         assert locale[f"error{status}"]
@@ -65,7 +70,7 @@ def test_preview_assets(asset):
 
 def test_preview_route_boundaries():
     routes = request("GET", "/openapi.json").json()["paths"]
-    assert "/generate" in routes and "/test" in routes
+    assert {"/generate", "/test", "/repair"} <= routes.keys()
     assert request("GET", "/workspace/README.md").status_code == 404
     assert request("GET", "/workspace/backend/app/main.py").status_code == 404
 

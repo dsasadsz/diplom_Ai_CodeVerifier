@@ -44,3 +44,15 @@ class RunResult(BaseModel):
     status: Literal["passed", "failed", "timeout"]
     output: str
     duration_ms: int
+
+
+class RepairRequest(RunRequest):
+    task: Annotated[str, StringConstraints(max_length=8192)] = ""
+
+
+class RepairResult(BaseModel):
+    status: Literal["passed", "failed"]
+    reason: Literal["passed", "limit", "timeout", "unchanged"]
+    code: str
+    runs: list[RunResult]
+    repairs: int

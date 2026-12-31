@@ -2,7 +2,7 @@
 
 AI-CodeVerifier is a student capstone project. The goal is to turn a task description into Python or JavaScript, run tests in an isolated container, and use failures to guide repairs.
 
-Use the Russian Workspace to generate Python or JavaScript, edit a solution and its tests, and run them in Docker. Generation and testing are separate actions. Testing works without an LLM. Repair is planned.
+Use the Russian Workspace to generate Python or JavaScript, edit a solution and its tests, and run them in Docker. Testing works without an LLM. Self-Repair requests a new solution only if the tests fail.
 
 ## Local setup
 
@@ -78,6 +78,34 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/test -ContentType 'app
 A completed request returns `status` (`passed`, `failed` or `timeout`), `output` and `duration_ms`. HTTP 422 means invalid fields, 429 means both slots are busy and 503 means infrastructure failure. See [runner limits and evidence](docs/sandbox-policy.md#submission-runs).
 
 Keep this development server on loopback. It has no authentication. Use a trusted local Docker context and images built from this repository. A passing result describes the supplied tests only. Do not use the result for trusted grading.
+
+## Self-Repair
+
+Start the [Workspace](README.md#workspace-preview) with both [runner images](README.md#run-editable-tests) available. Expand **Проверка кода в Docker**, insert a sample, then select **Проверить и исправить**. The original sample should pass without a model call. To try a repair, change the addition in the solution to subtraction, leave the tests unchanged and select the same action. Review the final code, each test report and the model call count. **Вернуть исходный код** restores the solution from before the repair.
+
+**Privacy:** When a test fails, the configured provider receives the solution, original tests, optional task and a short failure summary. The summary contains only recognized error types, matchers and source locations. Free-form test output stays out of prompts. Common credential patterns block submission to the provider, but detection is incomplete. Keep secrets and personal information out of all fields.
+
+`POST /repair` accepts the same `language`, `code` and `tests` fields as `/test` plus optional `task` (up to 8,192 characters). This PowerShell example makes a live model request if the first run fails and repairs are enabled.
+
+```powershell
+$body = @{
+    language = 'python'
+    task = 'Return the sum of a and b.'
+    code = 'def add(a, b): return a - b'
+    tests = "from solution import add`ndef test_sum(): assert add(2, 3) == 5"
+} | ConvertTo-Json
+$result = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/repair -ContentType 'application/json; charset=utf-8' -Body $body
+$result | Select-Object status, reason, repairs, code
+$result.runs | Select-Object status, duration_ms, output
+```
+
+The server returns `passed` or `failed`, the last tested code, ordered `runs` and the number of model replies in `repairs`. Each run uses a fresh container and the original tests. A pass, execution timeout, repeated solution or exhausted budget ends the loop. The `reason` field is `passed`, `timeout`, `unchanged` or `limit`. A repeated answer counts as a model reply and is never run again.
+
+Set `REPAIR_MAX_RUNS` (1–3, default 3) and `REPAIR_MAX_REPAIRS` (0–2, default 2) in the private configuration and restart the server. The first limit reached stops retries. Setting the repair budget to zero runs just the original solution. The client cannot raise either limit.
+
+Provider errors and empty answers return HTTP 502, provider timeouts return 504, unavailable Docker or configuration returns 503, busy slots return 429 and invalid or sensitive input returns 422. These errors stop the operation and leave the Workspace editor unchanged. Docker execution timeouts are reported in `runs`.
+
+Run `.\.venv\Scripts\python.exe -m pytest -q tests/test_repair.py` for offline checks with simulated Docker and providers.
 
 ## Generate code
 

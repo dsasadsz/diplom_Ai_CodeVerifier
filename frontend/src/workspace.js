@@ -196,6 +196,22 @@ const tests = $("#tests");
 const outcome = $("#outcome");
 const report = $("#report");
 const run = $("#run");
+const repair = $("#repair");
+const repairTask = $("#repairTask");
+const restore = $("#restore");
+let originalCode = "";
+
+function forgetOriginal() {
+  originalCode = "";
+  restore.hidden = true;
+}
+
+restore.onclick = () => {
+  solution.value = originalCode;
+  forgetOriginal();
+  clearReport();
+  solution.focus();
+};
 
 function clearReport() {
   outcome.textContent = "";
@@ -205,13 +221,18 @@ function clearReport() {
   $("#instructions").textContent = t.instructions[checkLanguage.value];
 }
 
-checkForm.oninput = clearReport;
+checkForm.oninput = event => {
+  if (event.target === solution || event.target === checkLanguage) forgetOriginal();
+  clearReport();
+};
 checkLanguage.onchange = clearReport;
 $("#sample").onclick = () => {
   if ((solution.value || tests.value) && !confirm(t.replaceSample)) return;
   const sample = t.samples[checkLanguage.value];
   solution.value = sample.code;
   tests.value = sample.tests;
+  repairTask.value = "";
+  forgetOriginal();
   clearReport();
 };
 
@@ -219,36 +240,72 @@ $("#useResult").onclick = () => {
   if (solution.value && solution.value !== code.textContent && !confirm(t.replaceDraft)) return;
   checkLanguage.value = lastRequest.language;
   solution.value = code.textContent;
+  repairTask.value = lastRequest.task.slice(0, repairTask.maxLength);
+  forgetOriginal();
   clearReport();
   $("#checks").open = true;
   tests.focus({preventScroll: true});
   $("#checks").scrollIntoView({block: "start"});
 };
 
+function showRepair(result, original) {
+  const reasons = {
+    passed: result.repairs ? t.repairPassed : t.initialPass,
+    timeout: t.repairTimeout,
+    limit: t.repairLimit,
+    unchanged: t.repairRepeat,
+  };
+  if (!Object.hasOwn(reasons, result.reason) || !result.runs?.length || !result.code) {
+    outcome.textContent = t.checkGeneric;
+    return;
+  }
+  if (result.code !== original) {
+    originalCode = original;
+    solution.value = result.code;
+    restore.hidden = false;
+  }
+  outcome.dataset.status = result.status;
+  outcome.textContent = reasons[result.reason];
+  const reports = result.runs.map((attempt, index) => {
+    const title = [t.attempt, index + 1, "·", t[attempt.status], "·",
+      attempt.duration_ms, t.milliseconds].join(" ");
+    return [title, attempt.output].filter(Boolean).join("\n");
+  });
+  report.textContent = [t.repairCount + " " + result.repairs, ...reports].join("\n\n");
+  report.hidden = false;
+}
+
 checkForm.onsubmit = async event => {
   event.preventDefault();
   if (run.disabled) return;
+  const repairing = event.submitter === repair;
   clearReport();
   const body = {language: checkLanguage.value, code: solution.value, tests: tests.value};
+  if (repairing) body.task = repairTask.value;
   if (![body.code, body.tests].every(value => value.trim() && value.length <= 65536)) {
     outcome.textContent = t.check422;
     return;
   }
-  const controls = [run, solution, tests, checkLanguage, $("#sample"), $("#useResult")];
+  const controls = [run, repair, repairTask, restore, solution, tests, checkLanguage, $("#sample"), $("#useResult")];
   for (const control of controls) control.disabled = true;
-  run.textContent = t.running;
+  if (repairing) repair.textContent = t.repairing;
+  else run.textContent = t.running;
   try {
-    const response = await fetch("/test", {
+    const response = await fetch(repairing ? "/repair" : "/test", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify(body),
       redirect: "error",
     });
     if (!response.ok) {
-      outcome.textContent = t["check" + response.status] || t.checkGeneric;
+      outcome.textContent = t[(repairing ? "repair" : "check") + response.status] || t.checkGeneric;
       return;
     }
     const result = await response.json();
+    if (repairing) {
+      showRepair(result, body.code);
+      return;
+    }
     if (!["passed", "failed", "timeout"].includes(result.status)) {
       outcome.textContent = t.check503;
       return;
@@ -262,6 +319,7 @@ checkForm.onsubmit = async event => {
   } finally {
     for (const control of controls) control.disabled = false;
     run.textContent = t.run;
+    repair.textContent = t.repair;
     if (!dialog.open) outcome.scrollIntoView({block: "nearest"});
   }
 };

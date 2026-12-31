@@ -16,6 +16,8 @@ class Settings(BaseModel):
     OPENROUTER_API_KEY: SecretStr = SecretStr("")
     OPENROUTER_MODEL: str = "nvidia/nemotron-3.5-lightning:free"
     LLM_TIMEOUT_S: float = Field(default=60, gt=0, allow_inf_nan=False)
+    REPAIR_MAX_RUNS: int = Field(default=3, ge=1, le=3)
+    REPAIR_MAX_REPAIRS: int = Field(default=2, ge=0, le=2)
 
 
 @lru_cache
@@ -24,7 +26,7 @@ def get_settings() -> Settings:
     try:
         return Settings.model_validate(dotenv_values(path, interpolate=False))
     except (ValidationError, OSError, UnicodeError):
-        raise ConfigurationError("Check provider, URL and timeout in .env.") from None
+        raise ConfigurationError("Check provider, URL, timeout and repair limits in .env.") from None
 
 
 class ConfigurationError(Exception):

@@ -2,9 +2,14 @@
 
 ## In progress
 
-- No active edits. Test execution is available for local development.
+- [Self-Repair](README.md#self-repair) on `feature/self-repair` is ready for review. Merge requires owner approval. No active edits.
 
 ## Done
+
+- [Repair API](backend/app/api/repair.py) and [controller](backend/app/services/repair.py) use the original tests, stop at the first pass and enforce at most three runs and two model calls. Only recognized diagnostics are included in the model feedback.
+- Real Docker with simulated OpenAI and Ollama HTTP responses passed all four provider/language combinations after one repair each. An initial pass, a Docker timeout and a zero repair budget each stopped after one run and no model calls.
+- Live OpenRouter `nvidia/nemotron-3.5-lightning:free` with Docker repaired Python and JavaScript addition functions. Each failed once and passed after one repair. No submission containers remained.
+- Playwright verified the initial-pass path, live Python repair, both run reports, locked and unchanged tests, and restoration of the original solution.
 
 - [Test API](backend/app/api/testing.py) and [Docker adapter](backend/app/sandbox/adapter.py) run editable Python and JavaScript tests. Both runners produced expected pass and failure results. [Live checks](docs/sandbox-policy.md#submission-runs) include timeout and output limits.
 - Playwright verified the Workspace examples, stale result clearing, a failing assertion, and a live generated Python function transferred into pytest.
@@ -19,7 +24,7 @@
 - JavaScript tasks included a case-insensitive ASCII palindrome check ignoring punctuation and spaces (25.1 s) and Celsius conversion (15.9 s).
 
 - Implemented `POST /generate` for Python and JavaScript. The endpoint returns source text without executing it.
-- 106 offline tests passed, including 18 [test endpoint checks](tests/test_testing.py), 8 [Workspace checks](tests/test_workspace.py), 26 generation tests and 54 Docker policy, lifecycle and recovery tests.
+- 137 offline tests passed, including 31 [repair checks](tests/test_repair.py), 18 [test endpoint checks](tests/test_testing.py), 8 [Workspace checks](tests/test_workspace.py), 26 generation tests and 54 Docker policy, lifecycle and recovery tests.
 - Live recovery removed created and exited diagnostics, refused a running one and safely handled repeat attempts. Both fixtures were removed.
 - Playwright confirmed 422 for a blank task and 502 for unavailable Ollama in Swagger UI. Corrected and verified the documented 422, 502, 503 and 504 response shapes.
 
@@ -31,7 +36,7 @@
 
 ## Next
 
-- Next functional task is repair using test feedback. Confirm the API contract first. Defer visual polish.
+- Review the Self-Repair branch before merging. Live OpenAI and Ollama repair checks remain pending. Defer visual polish.
 - PB-2 still needs runtime evidence for the remaining controls.
 - Direct OpenAI and Ollama each still need five live tasks for the original PB-1 criteria. OpenRouter was tested separately.
 
