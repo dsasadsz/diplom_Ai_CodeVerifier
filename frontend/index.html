@@ -79,7 +79,7 @@
     </div>
     <details id="checks" class="panel">
       <summary data-t="checkTitle"></summary>
-      <form id="checkForm">
+      <form id="checkForm" novalidate>
         <div class="bar">
           <label for="checkLanguage" data-t="language"></label>
           <select id="checkLanguage">
@@ -90,12 +90,18 @@
         </div>
         <p id="instructions"></p>
         <div class="editors">
-          <label><span data-t="solution"></span>
-            <textarea id="solution" rows="7" required spellcheck="false" maxlength="65536"></textarea>
-          </label>
-          <label><span data-t="tests"></span>
-            <textarea id="tests" rows="7" required spellcheck="false" maxlength="65536"></textarea>
-          </label>
+          <div class="editor-field"><label for="solution" data-t="solution"></label>
+            <div class="code-editor">
+              <pre aria-hidden="true"><code></code></pre>
+              <textarea id="solution" rows="7" required spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" maxlength="65536"></textarea>
+            </div>
+          </div>
+          <div class="editor-field"><label for="tests" data-t="tests"></label>
+            <div class="code-editor">
+              <pre aria-hidden="true"><code></code></pre>
+              <textarea id="tests" rows="7" required spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" maxlength="65536"></textarea>
+            </div>
+          </div>
         </div>
         <label class="repair-task" for="repairTask" data-t="repairTask"></label>
         <textarea id="repairTask" maxlength="8192" rows="2"></textarea>
@@ -104,9 +110,9 @@
           <button class="primary" id="run" data-t="run"></button>
           <button type="submit" id="repair" aria-describedby="repairNotice" data-t="repair"></button>
           <button type="button" class="quiet" id="restore" data-t="restore" hidden></button>
-          <span role="status" id="outcome"></span>
         </div>
-        <pre id="report" tabindex="0" hidden></pre>
+        <div role="status" aria-live="polite" id="outcome" hidden></div>
+        <div id="report" hidden></div>
       </form>
     </details>
   </main>

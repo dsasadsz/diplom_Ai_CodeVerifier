@@ -2,9 +2,16 @@
 
 ## In progress
 
-- [Self-Repair](README.md#self-repair) on `feature/self-repair` is ready for review. Merge requires owner approval. No active edits.
+- Workspace functionality on `feature/workspace-functionality` is implemented and ready for owner review after offline verification. Live Docker/OpenRouter regression is pending. Merge requires owner approval.
+- Changed: `frontend/index.html`, `frontend/src/workspace.js`, `frontend/src/highlight.js`, `frontend/src/workspace.css`, `frontend/src/locales/ru.json`, `tests/test_workspace.py`, `tests/browser/workspace_smoke.py`, `README.md`, `ARCHITECTURE.md`, `STATUS.md`.
 
 ## Done
+
+- Workspace now has safe, dependency-free lexical highlighting for Python/JavaScript (generated source and both native editors), distinct localized pending/passed/failed/timeout/request-error states, per-run reports and malformed-response handling before any repair editor changes. Narrow layouts keep code scrolling inside its panel.
+- 138 offline pytest checks passed. Playwright passed both Workspace variants at 1440 × 900 and 320 × 720 with API routes intercepted: inert source/output, syntax highlighting, transfer, editor scroll, locked pending controls, all test/repair outcomes, invalid responses, error recovery, unchanged tests and restore. No API contract or dependency manifest changed; no submitted or generated solution was executed.
+- Chromium was supplied temporarily for the checks (the system launcher lacked a binary and the Playwright CDN returned 403). Docker is unavailable in this environment; live provider credentials were not accessed.
+
+- Self-Repair merged into main via [PR #5](https://github.com/dsasadsz/diplom_Ai_CodeVerifier/pull/5) (`29a89c1`).
 
 - [Repair API](backend/app/api/repair.py) and [controller](backend/app/services/repair.py) use the original tests, stop at the first pass and enforce at most three runs and two model calls. Only recognized diagnostics are included in the model feedback.
 - Real Docker with simulated OpenAI and Ollama HTTP responses passed all four provider/language combinations after one repair each. An initial pass, a Docker timeout and a zero repair budget each stopped after one run and no model calls.
@@ -36,7 +43,7 @@
 
 ## Next
 
-- Review the Self-Repair branch before merging. Live OpenAI and Ollama repair checks remain pending. Defer visual polish.
+- Review the Workspace branch and repeat the test and Self-Repair flow with local Docker and the existing OpenRouter free model before closing the UI milestone. Defer visual polish; direct OpenAI and Ollama repair checks remain pending.
 - PB-2 still needs runtime evidence for the remaining controls.
 - Direct OpenAI and Ollama each still need five live tasks for the original PB-1 criteria. OpenRouter was tested separately.
 
