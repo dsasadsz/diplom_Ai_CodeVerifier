@@ -63,7 +63,7 @@ With Python Playwright and its Chromium browser already available in the verific
 .\.venv\Scripts\python.exe tests/browser/workspace_smoke.py
 ```
 
-Use `--browser-executable PATH_TO_CHROMIUM` if relying on an existing Chromium executable instead of Playwright's bundled browser. No additional runtime dependencies are required by the Workspace. The suite starts a temporary loopback server, intercepts all three API actions and checks both variants at 1440 × 900 and 320 × 720. It covers highlighting, literal untrusted output, transfer, editor scrolling, pending controls, Passed/Failed/Timeout, validation, server/network/malformed-response handling, Self-Repair run reports and restoration. It never contacts a model or runs submitted code.
+No additional runtime dependencies are required by the Workspace. The suite starts a temporary loopback server, intercepts all three API actions and checks both variants at 1440 × 900 and 320 × 720. It covers highlighting, literal untrusted output, transfer, editor scrolling, pending controls, Passed/Failed/Timeout, validation, server/network/malformed-response handling, Self-Repair run reports and restoration. It never contacts a model or runs submitted code.
 
 For an additional offline browser-to-API integration check, run:
 
@@ -71,7 +71,15 @@ For an additional offline browser-to-API integration check, run:
 .\.venv\Scripts\python.exe tests/browser/workspace_integration.py
 ```
 
-The integration suite also accepts `--browser-executable PATH_TO_CHROMIUM`. It starts the actual Workspace and FastAPI application, sends real browser requests to `/generate`, `/test` and `/repair`, and uses the actual schemas, OpenRouter HTTP adapter, prompt construction and repair loop. Only the provider HTTP transport and Docker runner are replaced by scripted test doubles. Private configuration is not loaded. The four scenarios cover both languages in Workspace A (1440 × 900) and B (320 × 720), including API validation, generation errors and recovery, initial pass, successful repair, repeated code, exhausted repair budget, timeout, provider failure, unavailable sandbox, unchanged tests and restore.
+With an existing Windows Chrome installation, run both suites from the Python environment containing Playwright and the project dependencies. Adjust the executable path as needed.
+
+```powershell
+$chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+python tests/browser/workspace_smoke.py --browser-executable $chrome
+python tests/browser/workspace_integration.py --browser-executable $chrome
+```
+
+The integration suite starts the actual Workspace and FastAPI application, sends real browser requests to `/generate`, `/test` and `/repair`, and uses the actual schemas, OpenRouter HTTP adapter, prompt construction and repair loop. Only the provider HTTP transport and Docker runner are replaced by scripted test doubles. Private configuration is not loaded. The four scenarios cover both languages in Workspace A (1440 × 900) and B (320 × 720), including API validation, generation errors and recovery, initial pass, successful repair, repeated code, exhausted repair budget, timeout, provider failure, unavailable sandbox, unchanged tests and restore.
 
 ### Live Workspace review checklist
 
@@ -84,7 +92,13 @@ Offline suite success is not evidence of real Docker execution or live provider 
 5. Generate an addition solution, transfer it to the test editor, and supply matching tests. For JavaScript, request a CommonJS export supported by the runner. Verify syntax highlighting and correct source transfer.
 6. Repeat the workflow in both Workspace layouts, including a narrow mobile viewport. Record actual status, duration, run/model count and any errors, without storing credentials or personal data.
 
-Keep the live review pending if Docker, the free model or its credentials are unavailable. Merge only after owner approval.
+After the last run, confirm that no new submission containers remain. Compare with the same command before starting if another session is active.
+
+```powershell
+docker ps -a --filter label=ai-codeverifier.submission --format '{{.ID}} {{.Status}}'
+```
+
+Keep the live review pending if Docker, the free model or its credentials are unavailable. See the [PR #6 live results](STATUS.md#workspace-live-review). Merge only after owner approval.
 
 ## Run editable tests
 
@@ -113,7 +127,7 @@ $body = @{
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/test -ContentType 'application/json; charset=utf-8' -Body $body
 ```
 
-A completed request returns `status` (`passed`, `failed` or `timeout`), `output` and `duration_ms`. The Workspace presents distinct Russian status labels, duration and a separately labeled run report. Pending requests lock editors; editing afterward clears stale reports. HTTP 422 means invalid fields, 429 means both slots are busy and 503 means infrastructure failure. Request and malformed-response errors are shown separately from test failures; the draft is retained. See [runner limits and evidence](docs/sandbox-policy.md#submission-runs).
+A completed request returns `status` (`passed`, `failed` or `timeout`), `output` and `duration_ms`. The Workspace presents distinct Russian status labels, duration and a separately labeled run report. Pending requests lock editors; editing afterward clears stale reports. HTTP 422 means invalid fields, 429 means both slots are busy and 503 means infrastructure failure. Request and malformed-response errors are shown separately from test failures. The draft is retained. A one-run repair response must return the submitted source. A later run must report a different candidate. See [runner limits and evidence](docs/sandbox-policy.md#submission-runs).
 
 Keep this development server on loopback. It has no authentication. Use a trusted local Docker context and images built from this repository. A passing result describes the supplied tests only. Do not use the result for trusted grading.
 

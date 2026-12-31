@@ -281,13 +281,15 @@ function validRun(result) {
     result.duration_ms >= 0;
 }
 
-function validRepair(result) {
+function validRepair(result, original) {
   if (!result || !["passed", "timeout", "limit", "unchanged"].includes(result.reason) ||
       typeof result.code !== "string" || !result.code.trim() ||
       result.code.length > 65536 || result.code.includes("\0") ||
       !Array.isArray(result.runs) || result.runs.length < 1 || result.runs.length > 3 ||
       !result.runs.every(validRun) || !Number.isInteger(result.repairs) ||
       result.repairs < 0 || result.repairs > 2) return false;
+  // The first run tests the submitted source. Further runs require a new candidate.
+  if (result.runs.length === 1 ? result.code !== original : result.code.trim() === original.trim()) return false;
   const last = result.runs.at(-1).status;
   const expected = result.reason === "passed" ? "passed" : result.reason === "timeout" ? "timeout" : "failed";
   return result.status === (expected === "passed" ? "passed" : "failed") && last === expected &&
@@ -312,16 +314,16 @@ function runReport(attempt, index) {
 }
 
 function showRepair(result, original) {
+  if (!validRepair(result, original)) {
+    showOutcome("error", t.invalidResponse);
+    return;
+  }
   const reasons = {
     passed: result.repairs ? t.repairPassed : t.initialPass,
     timeout: t.repairTimeout,
     limit: t.repairLimit,
     unchanged: t.repairRepeat,
   };
-  if (!validRepair(result)) {
-    showOutcome("error", t.invalidResponse);
-    return;
-  }
   if (result.code !== original) {
     originalCode = original;
     solution.value = result.code;

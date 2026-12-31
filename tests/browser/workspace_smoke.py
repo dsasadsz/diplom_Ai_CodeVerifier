@@ -159,10 +159,19 @@ def verify_workspace(browser, base, variant, viewport):
             page.locator("#repair").click()
             outcome("error", LOCALE[f"repair{status}"])
             expect(page.locator("#solution")).to_have_value(original)
-        result("/repair", {**valid, "runs": [failed, {"status": "passed"}]})
-        page.locator("#repair").click()
-        outcome("error", LOCALE["invalidResponse"])
-        expect(page.locator("#solution")).to_have_value(original)
+        for malformed in (
+            None,
+            {**valid, "runs": [failed, {"status": "passed"}]},
+            {**valid, "runs": [passed], "repairs": 0},
+            {**valid, "code": original},
+        ):
+            replies["/repair"] = {"status": 200, "body": json.dumps(malformed), "content_type": "application/json"}
+            page.locator("#repair").click()
+            outcome("error", LOCALE["invalidResponse"])
+            expect(page.locator("#solution")).to_have_value(original)
+            expect(page.locator("#tests")).to_have_value(sample["tests"])
+            expect(page.locator("#restore")).to_be_hidden()
+            expect(page.locator("#report")).to_be_hidden()
 
         result("/repair", valid)
         page.locator("#repair").click()
