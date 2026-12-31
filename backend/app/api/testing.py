@@ -19,6 +19,11 @@ slots = BoundedSemaphore(2)
     },
 )
 def test_code(request: RunRequest) -> RunResult:
+    return run_in_slot(request)
+
+
+def run_in_slot(request: RunRequest) -> RunResult:
+    """Share Docker capacity between /test and each /repair attempt."""
     if not slots.acquire(blocking=False):
         raise HTTPException(429, "All test slots are busy. Try again shortly.")
     try:

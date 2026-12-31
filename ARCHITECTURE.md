@@ -33,7 +33,8 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 | React migration | `ui/pages/Workspace.tsx`, `ui/workspace/VariantA.tsx`, `ui/workspace/VariantB.tsx` | `Workspace`, `VariantA`, `VariantB` | `tests/ui/workspace.spec.ts` | planned |
 | Test API | `app/main.py`, `app/api/testing.py`, `app/api/schemas.py` | `test_code`, `RunRequest`, `RunResult` | `tests/test_testing.py` | done |
 | Editable tests and results | `frontend/index.html`, `ui/workspace.js`, `ui/workspace.css`, `ui/locales/ru.json` | `checkForm.onsubmit`, `clearReport` | `tests/test_workspace.py`, Playwright | done |
-| Self-Repair | `app/api/repair.py`, `app/services/repair.py` | `repair`, `run_with_repair` | `tests/test_repair.py` | planned |
+| Self-Repair | `app/api/repair.py`, `app/api/schemas.py`, `app/services/repair.py`, `app/llm/prompts.py` | `repair`, `run_with_repair`, `failure_summary`, `repair_prompt` | `tests/test_repair.py`, live Docker and OpenRouter | done |
+| Workspace repair action | `frontend/index.html`, `ui/workspace.js`, `ui/workspace.css`, `ui/locales/ru.json` | `showRepair`, `checkForm.onsubmit` | `tests/test_workspace.py`, Playwright | done |
 | Login and guest access | `ui/pages/Login.tsx` | `Login` | `tests/ui/login.spec.ts` | planned |
 | Editor and mobile layout | `ui/workspace/Editor.tsx`, `ui/styles/workspace.css` | `Editor` | `tests/ui/mobile.spec.ts` | planned |
 | Analysis and results | `ui/pages/Analysis.tsx` | `Analysis` | `tests/ui/analysis.spec.ts` | planned |
@@ -49,6 +50,10 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 
 ## File tree
 
+- [backend/app/api/repair.py](backend/app/api/repair.py) exposes the repair endpoint and maps provider errors.
+- [backend/app/services/repair.py](backend/app/services/repair.py) filters failure data, preserves the original tests and enforces retry limits.
+- [tests/test_repair.py](tests/test_repair.py) verifies loop behavior and provider requests with offline doubles.
+
 - [backend/app/api/testing.py](backend/app/api/testing.py) limits concurrent requests and maps runtime errors.
 - [backend/app/sandbox/adapter.py](backend/app/sandbox/adapter.py) packages two files, runs the selected image, bounds output and performs cleanup.
 - [sandbox/run.sh](sandbox/run.sh) unpacks the API-created archive inside the temporary filesystem and starts the runner.
@@ -58,7 +63,7 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 
 - [backend/workspace.py](backend/workspace.py) mounts the optional static preview alongside the original API.
 - [frontend/index.html](frontend/index.html) defines the shared accessible form, result panel and help dialog.
-- [frontend/src/workspace.js](frontend/src/workspace.js) handles locale text, variant switching and generation.
+- [frontend/src/workspace.js](frontend/src/workspace.js) handles layout, generation, testing, repair reports and restoration.
 - [frontend/src/workspace.css](frontend/src/workspace.css) styles both responsive layouts.
 - [frontend/src/tiles.svg](frontend/src/tiles.svg) illustrates the focus view.
 - [frontend/src/locales/ru.json](frontend/src/locales/ru.json) contains Russian interface strings and examples.
@@ -98,24 +103,24 @@ Start with [STATUS.md](STATUS.md). Find your task below and open only the files 
 
 The optional [Workspace preview](README.md#workspace-preview) serves `/workspace/?variant=a` or `?variant=b`. Both post the task and language to `/generate`. The browser assigns output to `textContent` and labels it untested. No code is evaluated or saved by the UI.
 
-Generation and testing are independent actions. Users supply editable tests. Repair is planned.
+Generation, testing and repair are explicit actions. Only the user edits the tests.
 
 - `POST /generate` — `generate` validates the task and language. `get_provider` selects the configured provider. `generation_prompt` and `extract_code` prepare the request and return code without executing it.
 - `POST /test` — `RunRequest` validates language, code and tests. `test_code` acquires a slot. `run_tests` selects a local image and streams a fixed two-file archive into a fresh container. `RunResult` reports status, output and elapsed milliseconds after cleanup.
-- Planned `POST /repair` — `repair` prepares a short, redacted failure summary for the provider. `run_with_repair` coordinates the proposed full loop with up to three test runs and two repairs. Return the final code, test results and `passed` or `failed`.
+- `POST /repair` — `run_with_repair` calls `run_in_slot` for each candidate. Only a failed run with remaining budget triggers `get_provider` and `repair_prompt`. `failure_summary` selects up to 12 recognized diagnostic signals within 512 characters. Every candidate uses the original tests. Stop on success, timeout, duplicate code, budget exhaustion or infrastructure failure.
 
-Keep editable practice tests separate from the fixed evaluation set. The entry point for the full loop still needs approval.
+The [repair contract](README.md#self-repair) returns the last tested code and per-run reports. Keep practice tests separate from fixed evaluation tasks.
 
 ## LLM providers
 
-`LLMProvider.generate` uses the selected adapter. OpenRouter defaults to `nvidia/nemotron-3.5-lightning:free` and has five [live checks](STATUS.md#done). Settings are cached until restart. The `repair` method is planned.
+Generation and repair share `LLMProvider.generate` with separate prompts. OpenRouter defaults to `nvidia/nemotron-3.5-lightning:free`. See [live checks](STATUS.md#done). Settings are cached until restart.
 
 | Selection in local `.env` | Settings |
 | --- | --- |
 | `LLM_PROVIDER=openai` and `OPENAI_BACKEND=openai` | `OPENAI_API_KEY`, `OPENAI_MODEL` |
 | `LLM_PROVIDER=openai` and `OPENAI_BACKEND=openrouter` | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`. Response provider remains `openai`. |
 | `LLM_PROVIDER=ollama` | `OLLAMA_BASE_URL` (default `http://localhost:11434`), `OLLAMA_MODEL` |
-| All | `LLM_TIMEOUT_S` |
+| All | `LLM_TIMEOUT_S`, `REPAIR_MAX_RUNS` (1–3), `REPAIR_MAX_REPAIRS` (0–2) |
 
 ## Commands
 
