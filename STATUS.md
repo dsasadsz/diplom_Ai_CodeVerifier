@@ -2,11 +2,13 @@
 
 ## In progress
 
-- Workspace functionality on `feature/workspace-functionality` is implemented and ready for owner review after offline verification. Live Docker/OpenRouter regression is pending. Merge requires owner approval.
+- Workspace functionality on `feature/workspace-functionality` ([draft PR #6](https://github.com/dsasadsz/diplom_Ai_CodeVerifier/pull/6)) is implemented and offline verification is complete. Live Docker/OpenRouter regression remains pending. Merge requires owner approval.
+- Follow-up files: `tests/browser/workspace_integration.py`, `README.md`, `ARCHITECTURE.md`, `STATUS.md`.
 - Changed: `frontend/index.html`, `frontend/src/workspace.js`, `frontend/src/highlight.js`, `frontend/src/workspace.css`, `frontend/src/locales/ru.json`, `tests/test_workspace.py`, `tests/browser/workspace_smoke.py`, `README.md`, `ARCHITECTURE.md`, `STATUS.md`.
 
 ## Done
 
+- Follow-up browser-to-API integration suite passed all four Python/JavaScript × Workspace A/B scenarios (desktop 1440 × 900, mobile 320 × 720). Browser requests reached the real FastAPI routes, schemas, OpenRouter adapter and repair controller; only provider HTTP and Docker runner boundaries were simulated. Verified rejected invalid input, generation error/recovery, successful repair, no model call on initial pass, repeated-code stop, three-run/two-repair limit, timeout, provider/sandbox errors, exact unchanged tests and restore. Private configuration was not loaded; submitted source was compared as text only and never executed.
 - Workspace now has safe, dependency-free lexical highlighting for Python/JavaScript (generated source and both native editors), distinct localized pending/passed/failed/timeout/request-error states, per-run reports and malformed-response handling before any repair editor changes. Narrow layouts keep code scrolling inside its panel.
 - 138 offline pytest checks passed. Playwright passed both Workspace variants at 1440 × 900 and 320 × 720 with API routes intercepted: inert source/output, syntax highlighting, transfer, editor scroll, locked pending controls, all test/repair outcomes, invalid responses, error recovery, unchanged tests and restore. No API contract or dependency manifest changed; no submitted or generated solution was executed.
 - Chromium was supplied temporarily for the checks (the system launcher lacked a binary and the Playwright CDN returned 403). Docker is unavailable in this environment; live provider credentials were not accessed.
@@ -43,7 +45,7 @@
 
 ## Next
 
-- Review the Workspace branch and repeat the test and Self-Repair flow with local Docker and the existing OpenRouter free model before closing the UI milestone. Defer visual polish; direct OpenAI and Ollama repair checks remain pending.
+- Review PR #6 and follow the [live Workspace review checklist](README.md#live-workspace-review-checklist) with local Docker and the existing OpenRouter free model before closing the UI milestone. Defer visual polish; direct OpenAI and Ollama repair checks remain pending.
 - PB-2 still needs runtime evidence for the remaining controls.
 - Direct OpenAI and Ollama each still need five live tasks for the original PB-1 criteria. OpenRouter was tested separately.
 

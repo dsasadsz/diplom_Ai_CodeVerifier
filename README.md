@@ -63,7 +63,28 @@ With Python Playwright and its Chromium browser already available in the verific
 .\.venv\Scripts\python.exe tests/browser/workspace_smoke.py
 ```
 
-Use `--browser-executable PATH_TO_CHROMIUM` if relying on an existing Chromium executable instead of Playwright's bundled browser. No additional runtime dependencies are required by the Workspace. The suite starts a temporary loopback server, intercepts all three API actions and checks both variants at 1440 × 900 and 320 × 720. It covers highlighting, literal untrusted output, transfer, editor scrolling, pending controls, Passed/Failed/Timeout, validation, server/network/malformed-response handling, Self-Repair run reports and restoration. It never contacts a model or runs submitted code. Use the separate live Docker and free OpenRouter checks below for end-to-end validation.
+Use `--browser-executable PATH_TO_CHROMIUM` if relying on an existing Chromium executable instead of Playwright's bundled browser. No additional runtime dependencies are required by the Workspace. The suite starts a temporary loopback server, intercepts all three API actions and checks both variants at 1440 × 900 and 320 × 720. It covers highlighting, literal untrusted output, transfer, editor scrolling, pending controls, Passed/Failed/Timeout, validation, server/network/malformed-response handling, Self-Repair run reports and restoration. It never contacts a model or runs submitted code.
+
+For an additional offline browser-to-API integration check, run:
+
+```powershell
+.\.venv\Scripts\python.exe tests/browser/workspace_integration.py
+```
+
+The integration suite also accepts `--browser-executable PATH_TO_CHROMIUM`. It starts the actual Workspace and FastAPI application, sends real browser requests to `/generate`, `/test` and `/repair`, and uses the actual schemas, OpenRouter HTTP adapter, prompt construction and repair loop. Only the provider HTTP transport and Docker runner are replaced by scripted test doubles. Private configuration is not loaded. The four scenarios cover both languages in Workspace A (1440 × 900) and B (320 × 720), including API validation, generation errors and recovery, initial pass, successful repair, repeated code, exhausted repair budget, timeout, provider failure, unavailable sandbox, unchanged tests and restore.
+
+### Live Workspace review checklist
+
+Offline suite success is not evidence of real Docker execution or live provider availability. Before approving the UI milestone, run the [local setup](#local-setup) and [runner image setup](#run-editable-tests), then start the Workspace with the existing free OpenRouter configuration. Do not execute generated or edited source directly on the host.
+
+1. For each language (Python and JavaScript), insert the built-in sample and run its tests. Expect a green Passed result and duration.
+2. Change the solution's addition to subtraction without changing the tests. Run the tests again; expect a red Failed result with the runner output.
+3. Select **Проверить и исправить** and review the ordered runs. With an available free model, check whether the original failure is repaired within three runs and two model replies; do not treat the provider as guaranteed to repair it. Confirm that the tests remain identical.
+4. If generated repair code changed the editor, use **Вернуть исходный код**. Confirm the original solution returns and stale results clear.
+5. Generate an addition solution, transfer it to the test editor, and supply matching tests. For JavaScript, request a CommonJS export supported by the runner. Verify syntax highlighting and correct source transfer.
+6. Repeat the workflow in both Workspace layouts, including a narrow mobile viewport. Record actual status, duration, run/model count and any errors, without storing credentials or personal data.
+
+Keep the live review pending if Docker, the free model or its credentials are unavailable. Merge only after owner approval.
 
 ## Run editable tests
 
